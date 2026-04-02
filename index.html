@@ -1,0 +1,1893 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<meta name="theme-color" content="#C9A84C"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="ORM"/>
+<meta name="application-name" content="ORM"/>
+<meta name="msapplication-TileColor" content="#0E0C08"/>
+<meta name="msapplication-TileImage" content="/icon-192.png"/>
+<link rel="apple-touch-icon" sizes="192x192" href="/icon-192.png"/>
+<link rel="apple-touch-icon" sizes="512x512" href="/icon-512.png"/>
+<link rel="apple-touch-startup-image" href="/icon-512.png"/>
+<meta name="description" content="オムライス原理主義者のための究極のコンパニオンアプリ"/>
+<link rel="manifest" href="/manifest.json"/>
+<link rel="apple-touch-icon" href="icon-192.png"/>
+<title>Omelet Rice Master</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<script>
+(function(){
+  var h=document.head;
+  var fonts=[
+    ['Cormorant+Garamond','ital,wght','0,400;0,600;1,400;1,600'],
+    ['Noto+Sans+JP','wght','300;400;500;700'],
+    ['Noto+Serif+JP','wght','400;600;700']
+  ];
+  fonts.forEach(function(f){
+    var l=document.createElement('link');
+    l.rel='stylesheet';
+    l.crossOrigin='anonymous';
+    l.href='https://fonts.googleapis.com/css2?family='+f[0]+':'+f[1]+'%40'+f[2]+'&display=swap';
+    h.appendChild(l);
+  });
+})();
+</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --gold:#C9A84C;--gold2:#E8C97A;--gold3:#8B6914;--gold-bg:#F9F4E8;
+  --dark:#0E0C08;--dark2:#1C1810;--dark3:#2A2418;
+  --cream:#FAF7F0;--ivory:#F5F0E8;
+  --ruby:#8B1A1A;
+  --serif:'Cormorant Garamond',serif;
+  --jsans:'Noto Sans JP',sans-serif;
+  --jserif:'Noto Serif JP',serif
+}
+html,body{height:100%;overflow:hidden;background:#0E0C08}
+body{font-family:var(--jsans);color:#1C1810}
+
+/* ── LAYOUT ── */
+#root{
+  max-width:430px;
+  margin:0 auto;
+  height:100vh;
+  height:100dvh;
+  display:flex;
+  flex-direction:column;
+  background:#FAF7F0;
+  position:relative;
+  overflow:hidden;
+  box-shadow:0 0 60px rgba(0,0,0,.5)
+}
+
+.screen{
+  display:none;
+  flex:1;
+  overflow-y:auto;
+  overflow-x:hidden;
+  -webkit-overflow-scrolling:touch;
+  animation:fi .35s ease
+}
+.screen.active{display:flex;flex-direction:column}
+@keyframes fi{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── TOP ── */
+#s-top{background:#0E0C08;overflow-y:auto}
+.top-scroll{min-height:100%;display:flex;flex-direction:column}
+.top-bg{flex:1;display:flex;flex-direction:column;padding:env(safe-area-inset-top,20px) 0 0}
+.top-gold-line{height:1px;background:var(--gold);opacity:.4;margin:0 1.5rem}
+.top-inner{flex:1;display:flex;flex-direction:column;align-items:center;padding:2rem 1.5rem 1.5rem}
+
+.lux-eyebrow{font-family:var(--serif);font-style:italic;font-size:12px;color:var(--gold);letter-spacing:.18em;text-align:center;margin-bottom:.4rem;opacity:.8}
+.lux-title{font-family:var(--serif);font-size:36px;font-weight:600;color:#F5EDD8;text-align:center;letter-spacing:.05em;line-height:1.15;margin-bottom:.2rem}
+.lux-title em{color:var(--gold);font-style:italic}
+.lux-sub{font-size:10px;color:rgba(201,168,76,.5);letter-spacing:.22em;text-align:center;margin-bottom:1.5rem}
+
+.gold-divider{display:flex;align-items:center;gap:10px;margin:0 auto .75rem;width:240px}
+.gold-divider::before,.gold-divider::after{content:'';flex:1;height:.5px;background:var(--gold);opacity:.4}
+.gd-diamond{width:5px;height:5px;background:var(--gold);transform:rotate(45deg);flex-shrink:0}
+
+/* PAN SVG */
+.pan-wrap{width:220px;height:175px;margin:0 auto 1.25rem}
+.pan-wrap svg{width:100%;height:100%}
+
+.hero-btns{display:flex;flex-direction:column;gap:.625rem;width:100%;max-width:300px}
+.btn-lux{
+  padding:14px 20px;border-radius:3px;font-family:var(--jsans);
+  font-size:13px;font-weight:500;cursor:pointer;border:none;
+  transition:all .2s;letter-spacing:.1em;width:100%
+}
+.btn-gold{background:var(--gold);color:#0E0C08;font-weight:700}
+.btn-gold:active{background:var(--gold2)}
+.btn-outline-gold{background:transparent;border:1px solid rgba(201,168,76,.4);color:rgba(201,168,76,.75)}
+.btn-outline-gold:active{border-color:var(--gold);color:var(--gold)}
+
+.top-features{display:flex;justify-content:space-around;padding:1rem 1.5rem calc(1rem + env(safe-area-inset-bottom,0px));border-top:.5px solid rgba(201,168,76,.15)}
+.tf{text-align:center}
+.tf-i{font-size:18px;margin-bottom:3px}
+.tf-l{font-size:9px;color:rgba(201,168,76,.55);letter-spacing:.1em}
+
+/* ── COMMON ── */
+.page-wrap{flex:1;padding:1.25rem 1rem;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.page-wrap-padded{padding-bottom:calc(1.5rem + env(safe-area-inset-bottom,0px))}
+.page-header{display:flex;align-items:center;gap:12px;margin-bottom:1.25rem;padding-bottom:1rem;border-bottom:.5px solid rgba(0,0,0,.08)}
+.page-back{font-size:20px;cursor:pointer;color:#888;line-height:1;padding:4px 8px 4px 0}
+.page-title{font-family:var(--serif);font-size:22px;font-weight:600;font-style:italic;color:#1C1810}
+
+/* STEPS */
+.ob-steps{display:flex;justify-content:center;gap:5px;margin-bottom:1.5rem}
+.ob-dot{width:5px;height:5px;border-radius:50%;background:#DDD;transition:all .3s}
+.ob-dot.done{background:var(--gold);width:18px;border-radius:2px}
+.ob-dot.active{background:var(--gold)}
+
+/* CARDS & FORM */
+.lux-card{background:#FFF;border:.5px solid rgba(0,0,0,.08);border-radius:4px;padding:1.5rem 1.25rem;margin-bottom:1rem}
+.lux-card-lbl{font-size:9px;color:var(--gold3);letter-spacing:.2em;font-weight:700;margin-bottom:1rem;display:flex;align-items:center;gap:8px}
+.lux-card-lbl::after{content:'';flex:1;height:.5px;background:rgba(0,0,0,.08)}
+.field{margin-bottom:1rem}
+.field label{display:block;font-size:10px;color:#888;margin-bottom:5px;letter-spacing:.08em}
+.field input,.field select{
+  width:100%;padding:10px 0;border:none;border-bottom:.5px solid #DDD;
+  background:transparent;color:#1C1810;font-family:var(--jsans);font-size:15px;
+  outline:none;transition:border-color .2s;-webkit-appearance:none;border-radius:0
+}
+.field input:focus,.field select:focus{border-bottom-color:var(--gold)}
+.gr3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.gbtn{
+  padding:10px 4px;text-align:center;border:.5px solid #DDD;
+  border-radius:3px;cursor:pointer;font-size:12px;color:#888;
+  background:#FFF;transition:all .2s;user-select:none
+}
+.gbtn.sel{border-color:var(--gold);background:var(--gold-bg);color:var(--gold3);font-weight:500}
+
+/* FACTION */
+.ftitle{font-family:var(--serif);font-size:19px;font-weight:600;font-style:italic;text-align:center;color:#1C1810;margin-bottom:5px;line-height:1.4}
+.fsub{font-size:11px;color:#888;text-align:center;margin-bottom:1.25rem;line-height:1.8}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:1.25rem;position:relative}
+.fc{
+  border:.5px solid #DDD;border-radius:4px;padding:1.25rem .875rem;
+  cursor:pointer;text-align:center;transition:all .25s;background:#FFF;position:relative
+}
+.fc:active,.fc.sel{border-color:var(--gold);background:var(--gold-bg)}
+.fc-crown{position:absolute;top:-1px;left:50%;transform:translateX(-50%);font-size:10px;opacity:0;transition:all .25s;color:var(--gold)}
+.fc.sel .fc-crown{opacity:1;top:-7px}
+.fc-em{font-size:30px;margin-bottom:8px}
+.fc-nm{font-family:var(--serif);font-size:15px;font-weight:600;font-style:italic;color:#1C1810;margin-bottom:4px}
+.fc-dc{font-size:10px;color:#888;line-height:1.7}
+.fc-pill{display:inline-block;margin-top:7px;padding:2px 9px;border:.5px solid #DDD;border-radius:0;font-size:9px;letter-spacing:.1em;color:#AAA}
+.fc.sel .fc-pill{border-color:var(--gold);color:var(--gold3)}
+.vs-dot{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  font-family:var(--serif);font-size:11px;font-style:italic;color:#AAA;
+  background:#FAF7F0;padding:4px 5px;border-radius:50%;z-index:2;
+  border:.5px solid #DDD;width:26px;height:26px;display:flex;align-items:center;justify-content:center
+}
+
+/* WELCOME */
+.welcome-wrap{text-align:center;padding:2rem 1.25rem}
+.welcome-crown{font-size:44px;margin-bottom:.875rem;color:var(--gold)}
+.welcome-title{font-family:var(--serif);font-size:24px;font-weight:600;font-style:italic;color:#1C1810;margin-bottom:.5rem;line-height:1.3}
+.welcome-body{font-size:12px;color:#888;line-height:1.9;margin-bottom:1.25rem}
+.welcome-badge{
+  display:inline-flex;align-items:center;gap:6px;padding:7px 16px;
+  border:.5px solid var(--gold);background:var(--gold-bg);
+  font-size:11px;color:var(--gold3);letter-spacing:.1em;font-weight:500;border-radius:3px;
+  margin-bottom:1rem
+}
+.gift-note{font-size:10px;color:#AAA;line-height:1.8;margin-top:.5rem}
+
+/* BUTTONS */
+.btn-a{
+  width:100%;padding:14px;border:none;border-radius:3px;
+  font-family:var(--jsans);font-size:13px;font-weight:700;
+  cursor:pointer;transition:all .2s;letter-spacing:.08em
+}
+.btn-a:active{transform:scale(.98)}
+.btn-p{background:var(--gold);color:#0E0C08}
+.btn-p:active{background:var(--gold2)}
+.btn-g{background:transparent;border:.5px solid #DDD;color:#888;font-weight:400}
+.btn-g:active{background:#F5F0E8}
+.btn-a:disabled{opacity:.3;cursor:not-allowed}
+.btn-row{display:flex;gap:8px}
+
+/* ── DASHBOARD ── */
+.dash-hero{
+  background:var(--dark);
+  padding:calc(env(safe-area-inset-top,20px) + 1.25rem) 1.25rem 1.25rem;
+  position:relative;overflow:hidden
+}
+.dash-hero::after{content:'';position:absolute;bottom:0;left:0;right:0;height:.5px;background:var(--gold);opacity:.3}
+.dh-eyebrow{font-size:9px;color:rgba(201,168,76,.55);letter-spacing:.2em;margin-bottom:3px}
+.dh-name{font-family:var(--serif);font-size:22px;font-weight:600;font-style:italic;color:#F5EDD8;margin-bottom:.25rem}
+.dh-badge{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border:.5px solid rgba(201,168,76,.35);background:rgba(201,168,76,.1);font-size:9px;color:var(--gold);letter-spacing:.1em;border-radius:2px}
+.dh-ticket{position:absolute;top:calc(env(safe-area-inset-top,20px) + 1.25rem);right:1.25rem;text-align:right}
+.dh-ticket-num{font-family:var(--serif);font-size:26px;font-weight:600;color:var(--gold);line-height:1}
+.dh-ticket-lbl{font-size:9px;color:rgba(201,168,76,.55);letter-spacing:.1em}
+
+.dash-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:1rem 1rem calc(1rem + env(safe-area-inset-bottom,0px))}
+
+.stat-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:1rem}
+.stat-c{background:#FFF;border:.5px solid rgba(0,0,0,.07);border-radius:3px;padding:.75rem;text-align:center}
+.stat-n{font-family:var(--serif);font-size:22px;font-weight:600;font-style:italic;color:var(--gold)}
+.stat-l{font-size:9px;color:#AAA;letter-spacing:.06em;margin-top:2px}
+
+.sec-head{display:flex;align-items:center;gap:10px;margin-bottom:.75rem}
+.sec-title{font-family:var(--serif);font-size:14px;font-weight:600;font-style:italic;color:#1C1810;white-space:nowrap}
+.sec-line{flex:1;height:.5px;background:rgba(0,0,0,.08)}
+
+.diag-card{border-radius:3px;padding:1.125rem 1.25rem;margin-bottom:1rem;cursor:pointer;position:relative;overflow:hidden;border:.5px solid rgba(201,168,76,.25);background:var(--gold-bg)}
+.diag-card.maki{background:#FFF5F5;border-color:rgba(139,26,26,.15)}
+.diag-eyebrow{font-size:9px;font-weight:700;letter-spacing:.16em;margin-bottom:4px;color:var(--gold3)}
+.diag-card.maki .diag-eyebrow{color:var(--ruby)}
+.diag-ttl{font-family:var(--serif);font-size:16px;font-weight:600;font-style:italic;margin-bottom:3px;color:#1C1810}
+.diag-res{font-size:11px;line-height:1.7;color:var(--gold3)}
+.diag-card.maki .diag-res{color:var(--ruby)}
+.diag-deco{position:absolute;right:.875rem;top:50%;transform:translateY(-50%);font-size:40px;opacity:.15;pointer-events:none}
+
+.recipe-list{display:flex;flex-direction:column;gap:7px;margin-bottom:1rem}
+.rc{background:#FFF;border:.5px solid rgba(0,0,0,.07);border-radius:10px;overflow:hidden;cursor:pointer;transition:all .2s;display:block;padding:0}
+.rc:active{border-color:var(--gold)}
+.rc-img{width:100%;height:130px;object-fit:cover;display:block}
+.rc-img-placeholder{width:100%;height:100px;background:linear-gradient(135deg,#F9F4E8,#F0E8D0);display:flex;align-items:center;justify-content:center;font-size:36px}
+.rc-body{padding:.75rem .875rem;display:flex;align-items:center;gap:10px}
+.rc-num{font-family:var(--serif);font-size:16px;font-weight:600;font-style:italic;color:#DDD;width:20px;flex-shrink:0}
+.rc-info{flex:1;min-width:0}
+.rc-name{font-size:13px;font-weight:500;color:#1C1810;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rc-meta{font-size:10px;color:#AAA;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rc-tag{font-size:9px;padding:2px 7px;border:.5px solid #DDD;border-radius:2px;color:#AAA;letter-spacing:.05em;white-space:nowrap;flex-shrink:0}
+.rc-tag.gold{border-color:var(--gold);color:var(--gold3);background:var(--gold-bg)}
+
+.rank-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:.5px solid rgba(0,0,0,.06)}
+.rank-row:last-child{border-bottom:none}
+.rank-num{font-size:11px;color:#CCC;width:16px;text-align:center;flex-shrink:0}
+.rank-flag{font-size:17px;flex-shrink:0}
+.rank-info{flex:1;min-width:0}
+.rank-country{font-size:12px;font-weight:500;color:#1C1810}
+.rank-style{font-size:10px;color:#AAA}
+.rank-bar-wrap{width:64px;flex-shrink:0}
+.rank-bar-bg{background:#EEE;border-radius:2px;height:4px;overflow:hidden}
+.rank-bar{height:100%;border-radius:2px;background:var(--gold)}
+
+/* ── TICKET SHOP ── */
+#s-shop{background:#FAF7F0}
+.shop-scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}
+.shop-hero{
+  background:var(--dark);
+  padding:calc(env(safe-area-inset-top,20px) + 1.25rem) 1.5rem 1.5rem;
+  text-align:center;position:relative
+}
+.shop-top-line{height:.5px;background:var(--gold);opacity:.35;margin-bottom:1.25rem}
+.shop-bot-line{height:.5px;background:var(--gold);opacity:.35;margin-top:1.25rem}
+.shop-eyebrow{font-family:var(--serif);font-style:italic;font-size:11px;color:rgba(201,168,76,.65);letter-spacing:.15em;margin-bottom:.35rem}
+.shop-title{font-family:var(--serif);font-size:26px;font-weight:600;color:#F5EDD8;letter-spacing:.04em;margin-bottom:.2rem}
+.shop-sub{font-size:9px;color:rgba(201,168,76,.45);letter-spacing:.15em}
+.shop-body{padding:1.25rem 1rem}
+
+.ticket-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:1.5rem}
+.tk{border:.5px solid #DDD;border-radius:3px;padding:1rem .625rem;text-align:center;cursor:pointer;transition:all .2s;background:#FFF;position:relative}
+.tk:active{border-color:var(--gold)}
+.tk.popular{border-color:var(--gold);background:var(--gold-bg)}
+.tk-pop{position:absolute;top:-8px;left:50%;transform:translateX(-50%);background:var(--gold);color:#0E0C08;font-size:8px;font-weight:700;padding:2px 7px;border-radius:2px;letter-spacing:.07em;white-space:nowrap}
+.tk-icon{font-size:20px;margin-bottom:6px}
+.tk-count{font-family:var(--serif);font-size:26px;font-weight:600;font-style:italic;color:var(--gold);line-height:1}
+.tk-unit{font-size:8px;color:#AAA;letter-spacing:.07em;margin-bottom:7px}
+.tk-price{font-size:13px;font-weight:700;color:#1C1810}
+.tk-per{font-size:9px;color:#AAA;margin-top:2px}
+.tk-save{font-size:9px;color:#3B6D11;font-weight:700;margin-top:2px}
+
+.use-row{display:flex;align-items:flex-start;gap:10px;padding:.875rem 0;border-bottom:.5px solid rgba(0,0,0,.06)}
+.use-row:last-child{border-bottom:none}
+.use-icon{font-size:17px;flex-shrink:0;margin-top:1px}
+.use-info{flex:1}
+.use-name{font-size:13px;font-weight:500;color:#1C1810}
+.use-desc{font-size:10px;color:#AAA;margin-top:2px;line-height:1.6}
+.use-cost{font-family:var(--serif);font-size:15px;font-weight:600;font-style:italic;color:var(--gold);white-space:nowrap;flex-shrink:0}
+
+/* ── REQUEST ── */
+#s-req{background:#FAF7F0}
+.req-scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 1rem calc(80px + env(safe-area-inset-bottom,0px))}
+.req-page-header{display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top,20px) + .875rem) 1rem .875rem;border-bottom:.5px solid rgba(0,0,0,.07);background:#FAF7F0}
+
+.ticket-bar{display:flex;justify-content:space-between;align-items:center;padding:.875rem 1rem;background:var(--gold-bg);border:.5px solid rgba(201,168,76,.25);border-radius:3px;margin-bottom:1rem}
+.tb-label{font-size:11px;color:var(--gold3)}
+.tb-count{font-family:var(--serif);font-size:19px;font-weight:600;font-style:italic;color:var(--gold)}
+
+.rtype-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:1.25rem}
+.rtk{border:.5px solid #DDD;border-radius:3px;padding:1.125rem .875rem;text-align:center;cursor:pointer;transition:all .2s;background:#FFF}
+.rtk:active,.rtk.sel{border-color:var(--gold);background:var(--gold-bg)}
+.rtk-icon{font-size:22px;margin-bottom:6px}
+.rtk-name{font-family:var(--serif);font-size:14px;font-weight:600;font-style:italic;color:#1C1810;line-height:1.4;margin-bottom:4px}
+.rtk-cost{font-size:9px;color:#AAA;letter-spacing:.08em}
+
+.rf{margin-bottom:.875rem}
+.rf label{font-size:10px;color:#AAA;letter-spacing:.1em;display:block;margin-bottom:5px}
+.rf input,.rf select,.rf textarea{
+  width:100%;padding:10px 0;border:none;border-bottom:.5px solid #DDD;
+  background:transparent;color:#1C1810;font-family:var(--jsans);font-size:14px;
+  outline:none;border-radius:0;transition:border-color .2s;-webkit-appearance:none
+}
+.rf input:focus,.rf select:focus,.rf textarea:focus{border-bottom-color:var(--gold)}
+.rf textarea{resize:none;height:80px}
+
+.cost-bar{display:flex;align-items:center;justify-content:space-between;padding:1rem;background:#F5F0E8;border-radius:3px;border:.5px solid rgba(0,0,0,.06);margin-bottom:1rem}
+.cost-label{font-size:11px;color:#888}
+.cost-after{font-size:10px;color:#AAA;margin-top:2px}
+.cost-num{font-family:var(--serif);font-size:20px;font-weight:600;font-style:italic;color:var(--gold)}
+
+/* ── LOG ── */
+#s-log{background:#FAF7F0}
+.log-scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 1rem calc(80px + env(safe-area-inset-bottom,0px))}
+.log-page-header{display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top,20px) + .875rem) 1rem .875rem;border-bottom:.5px solid rgba(0,0,0,.07);background:#FAF7F0}
+
+.lf{margin-bottom:.875rem}
+.lf label{font-size:10px;color:#AAA;letter-spacing:.1em;display:block;margin-bottom:5px}
+.lf input,.lf select,.lf textarea{
+  width:100%;padding:10px 0;border:none;border-bottom:.5px solid #DDD;
+  background:transparent;color:#1C1810;font-family:var(--jsans);font-size:14px;
+  outline:none;border-radius:0;transition:border-color .2s;-webkit-appearance:none
+}
+.lf input:focus,.lf select:focus,.lf textarea:focus{border-bottom-color:var(--gold)}
+.lf textarea{resize:none;height:72px}
+.heat-row{display:flex;gap:6px}
+.hb{flex:1;padding:9px 2px;border:.5px solid #DDD;border-radius:3px;text-align:center;font-size:11px;cursor:pointer;color:#AAA;background:#FFF;transition:all .2s}
+.hb.sel{border-color:var(--gold);background:var(--gold-bg);color:var(--gold3);font-weight:500}
+.slf label{font-size:10px;color:#AAA;letter-spacing:.1em;display:flex;justify-content:space-between;margin-bottom:6px}
+.slf input[type=range]{width:100%;accent-color:var(--gold)}
+.star-row{display:flex;gap:4px;justify-content:center;margin-top:5px}
+.star{font-size:24px;cursor:pointer;opacity:.2;transition:opacity .15s}
+.star.lit{opacity:1}
+
+/* ── BOTTOM NAV ── */
+.bottom-nav{
+  display:flex;
+  border-top:.5px solid rgba(0,0,0,.07);
+  background:#FAF7F0;
+  padding:0 .5rem;
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  flex-shrink:0
+}
+.ni{flex:1;padding:10px 6px 8px;text-align:center;cursor:pointer;transition:all .15s;border-radius:3px}
+.ni-icon{font-size:20px;display:block}
+.ni-label{font-size:8px;color:#CCC;margin-top:2px;letter-spacing:.05em}
+.ni.active .ni-label{color:var(--gold);font-weight:700}
+
+/* ── TOAST ── */
+#install-banner{
+  position:absolute;
+  bottom:0;left:0;right:0;
+  background:var(--dark);
+  border-top:.5px solid rgba(201,168,76,.25);
+  padding:1rem 1.25rem calc(env(safe-area-inset-bottom,0px) + 1rem);
+  transform:translateY(100%);
+  transition:transform .35s cubic-bezier(.2,.8,.4,1);
+  z-index:150;
+  display:flex;align-items:center;gap:12px
+}
+.ib-icon{width:44px;height:44px;border-radius:10px;background:rgba(201,168,76,.15);border:.5px solid rgba(201,168,76,.3);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.ib-text{flex:1}
+.ib-title{font-size:13px;font-weight:500;color:#F5EDD8;margin-bottom:2px}
+.ib-sub{font-size:10px;color:rgba(201,168,76,.6)}
+.ib-btn{padding:8px 14px;background:var(--gold);color:var(--dark);border:none;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;letter-spacing:.05em;flex-shrink:0;font-family:inherit}
+.ib-close{width:28px;height:28px;background:rgba(255,255,255,.08);border:none;border-radius:50%;color:rgba(255,255,255,.5);font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+
+#update-banner{
+  position:absolute;
+  top:0;left:0;right:0;
+  background:var(--gold);
+  padding:.625rem 1rem;
+  display:none;align-items:center;gap:8px;
+  z-index:160
+}
+.ub-text{flex:1;font-size:12px;font-weight:500;color:var(--dark)}
+.ub-btn{padding:5px 12px;background:var(--dark);color:var(--gold);border:none;border-radius:4px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit}
+
+#toast{
+  position:absolute;
+  bottom:calc(70px + env(safe-area-inset-bottom,0px) + 12px);
+  left:50%;
+  transform:translateX(-50%) translateY(10px);
+  background:var(--dark);
+  color:var(--gold);
+  padding:10px 18px;
+  border:.5px solid var(--gold);
+  border-radius:3px;
+  font-size:12px;
+  font-weight:500;
+  opacity:0;
+  transition:all .3s;
+  pointer-events:none;
+  white-space:nowrap;
+  letter-spacing:.06em;
+  z-index:100
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div id="root">
+
+<!-- ═══ TOP ═══ -->
+<div class="screen active" id="s-top">
+  <div class="top-scroll">
+    <div class="top-bg">
+      <div class="top-gold-line"></div>
+      <div class="top-inner">
+        <div class="lux-eyebrow">The Connoisseur's Companion</div>
+        <div class="lux-title">Omelet Rice<br><em>Master</em></div>
+        <div class="lux-sub">オムライス原理主義者のために</div>
+        <div class="gold-divider"><div class="gd-diamond"></div></div>
+
+        <div class="pan-wrap">
+          <svg viewBox="0 0 240 190" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="42" cy="178" rx="26" ry="5" fill="#050400" opacity=".5"/>
+            <rect x="6" y="163" width="68" height="17" rx="8.5" fill="#1C1810"/>
+            <rect x="8" y="165" width="64" height="10" rx="5" fill="#2C2418"/>
+            <rect x="68" y="165" width="8" height="13" rx="3" fill="#141008"/>
+            <ellipse cx="148" cy="182" rx="86" ry="9" fill="#050400" opacity=".4"/>
+            <ellipse cx="148" cy="152" rx="88" ry="29" fill="#141008"/>
+            <path d="M60,152 Q60,182 148,182 Q236,182 236,152" fill="#1C1810"/>
+            <ellipse cx="148" cy="152" rx="88" ry="29" fill="none" stroke="#C9A84C" stroke-width=".8" opacity=".35"/>
+            <ellipse cx="148" cy="152" rx="80" ry="24" fill="#0E0C08"/>
+            <ellipse cx="134" cy="145" rx="26" ry="7" fill="#1C1810" opacity=".5"/>
+            <ellipse cx="148" cy="155" rx="64" ry="20" fill="#B8732A"/>
+            <ellipse cx="148" cy="149" rx="61" ry="16" fill="#C87E30"/>
+            <ellipse cx="146" cy="144" rx="56" ry="12" fill="#D48838"/>
+            <circle cx="122" cy="147" r="1.8" fill="#A86020" opacity=".6"/>
+            <circle cx="138" cy="143" r="1.4" fill="#A86020" opacity=".5"/>
+            <circle cx="155" cy="141" r="1.8" fill="#A86020" opacity=".6"/>
+            <circle cx="170" cy="144" r="1.4" fill="#A86020" opacity=".5"/>
+            <circle cx="182" cy="148" r="1.8" fill="#A86020" opacity=".5"/>
+            <ellipse cx="148" cy="136" rx="62" ry="20" fill="#E8C050"/>
+            <ellipse cx="146" cy="131" rx="59" ry="17" fill="#ECC858"/>
+            <ellipse cx="142" cy="127" rx="35" ry="9" fill="#F0D474" opacity=".85"/>
+            <ellipse cx="136" cy="124" rx="16" ry="5" fill="#F8EC96" opacity=".65"/>
+            <path d="M100,131 Q148,127 196,131" stroke="#A87808" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <path d="M110,132 Q148,140 186,132" fill="#D4940C" opacity=".9"/>
+            <ellipse cx="148" cy="136" rx="32" ry="5.5" fill="#E0A820" opacity=".9"/>
+            <ellipse cx="148" cy="135" rx="22" ry="4" fill="#ECC040" opacity=".8"/>
+            <ellipse cx="146" cy="134" rx="12" ry="2.5" fill="#F8DC60" opacity=".7"/>
+            <path d="M88,140 Q97,132 93,141 Q89,149 97,144" stroke="#A01010" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <path d="M196,138 Q204,130 200,139 Q196,148 204,143" stroke="#A01010" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <path d="M130,112 Q127,103 130,93" stroke="#E8C050" stroke-width="1.2" fill="none" stroke-linecap="round" opacity=".25"/>
+            <path d="M148,107 Q145,98 148,88" stroke="#E8C050" stroke-width="1.2" fill="none" stroke-linecap="round" opacity=".2"/>
+            <path d="M166,112 Q163,103 166,93" stroke="#E8C050" stroke-width="1.2" fill="none" stroke-linecap="round" opacity=".25"/>
+          </svg>
+        </div>
+
+        <div class="hero-btns">
+          <button class="btn-lux btn-gold" data-action="goOb">はじめる</button>
+          <button class="btn-lux btn-outline-gold" data-action="demoLogin">すでにアカウントをお持ちの方</button>
+        </div>
+      </div>
+
+      <div class="top-features">
+        <div class="tf"><div class="tf-i">🔬</div><div class="tf-l">LOG</div></div>
+        <div class="tf"><div class="tf-i">🎫</div><div class="tf-l">TICKET</div></div>
+        <div class="tf"><div class="tf-i">🌍</div><div class="tf-l">RANKING</div></div>
+        <div class="tf"><div class="tf-i">✉️</div><div class="tf-l">REQUEST</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ ONBOARDING ═══ -->
+<div class="screen" id="s-ob">
+  <div class="page-wrap page-wrap-padded">
+    <div style="text-align:center;margin-bottom:1.5rem;padding-top:env(safe-area-inset-top,0px)">
+      <div style="font-family:var(--serif);font-size:20px;font-weight:600;font-style:italic;color:#1C1810">Omelet Rice Master</div>
+      <div style="font-size:9px;color:#AAA;letter-spacing:.2em;margin-top:3px">アカウント作成</div>
+    </div>
+
+    <div id="ob1">
+      <div class="ob-steps"><div class="ob-dot active"></div><div class="ob-dot"></div><div class="ob-dot"></div></div>
+      <div class="lux-card">
+        <div class="lux-card-lbl">基本情報</div>
+        <div class="field"><label>お名前</label><input type="text" id="nm" placeholder="山田 太郎" autocomplete="name"/></div>
+        <div class="field">
+          <label>性別</label>
+          <div class="gr3">
+            <div class="gbtn" data-action="selG">男性</div>
+            <div class="gbtn" data-action="selG">女性</div>
+            <div class="gbtn" data-action="selG">その他</div>
+          </div>
+        </div>
+        <div class="field">
+          <label>居住国</label>
+          <select id="cn">
+            <option value="">選択してください</option>
+            <option>🇯🇵 日本</option><option>🇺🇸 アメリカ</option>
+            <option>🇫🇷 フランス</option><option>🇰🇷 韓国</option>
+            <option>🇨🇳 中国</option><option>🇮🇹 イタリア</option><option>その他</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn-a btn-p" data-action="ob2">次へ</button>
+    </div>
+
+    <div id="ob2" style="display:none">
+      <div class="ob-steps"><div class="ob-dot done"></div><div class="ob-dot active"></div><div class="ob-dot"></div></div>
+      <p class="ftitle">あなたの流派は？</p>
+      <p class="fsub">これはオムライス哲学の問いです。<br>あなたの魂に正直に答えてください。</p>
+      <div class="fgrid">
+        <div class="fc" id="cf" data-action="selF" data-val="fuwa">
+          <div class="fc-crown">♛</div>
+          <div class="fc-em">🥚</div>
+          <div class="fc-nm">ふわとろ派</div>
+          <div class="fc-dc">半熟の官能。ナイフを入れた瞬間、溢れ出す黄金の奇跡。</div>
+          <span class="fc-pill">MODERN STYLE</span>
+        </div>
+        <div class="fc" id="cm" data-action="selF" data-val="maki">
+          <div class="fc-crown">♛</div>
+          <div class="fc-em">🍳</div>
+          <div class="fc-nm">巻き派</div>
+          <div class="fc-dc">伝統の美学。包む技術に宿る、職人の魂と誇り。</div>
+          <span class="fc-pill">CLASSIC STYLE</span>
+        </div>
+        <div class="vs-dot">vs</div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-a btn-g" style="width:80px" data-action="ob1b">← 戻る</button>
+        <button class="btn-a btn-p" id="b2" data-action="ob3" disabled style="flex:1">次へ</button>
+      </div>
+    </div>
+
+    <div id="ob3" style="display:none">
+      <div class="ob-steps"><div class="ob-dot done"></div><div class="ob-dot done"></div><div class="ob-dot active"></div></div>
+      <div class="lux-card">
+        <div class="welcome-wrap">
+          <div class="welcome-crown">♛</div>
+          <div class="welcome-title" id="wtitle"></div>
+          <div class="welcome-body" id="wbody"></div>
+          <div class="welcome-badge" id="wbadge"></div>
+          <div class="gift-note">初回特典として<br>チケット 3枚 プレゼント</div>
+        </div>
+      </div>
+      <button class="btn-a btn-p" data-action="startApp">Omelet Rice Master を始める</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ DASHBOARD ═══ -->
+<div class="screen" id="s-dash">
+  <div class="dash-hero">
+    <div class="dh-eyebrow">WELCOME BACK</div>
+    <div class="dh-name" id="dh-name">さん</div>
+    <div class="dh-badge" id="dh-badge">♛ ふわとろ派</div>
+    <div class="dh-ticket">
+      <div class="dh-ticket-num" id="dh-tix">3</div>
+      <div class="dh-ticket-lbl">🎫 TICKETS</div>
+    </div>
+  </div>
+
+  <div class="dash-body">
+    <div class="stat-row">
+      <div class="stat-c"><div class="stat-n" id="sc">0</div><div class="stat-l">記録済み</div></div>
+      <div class="stat-c"><div class="stat-n">3</div><div class="stat-l">連続日数</div></div>
+      <div class="stat-c"><div class="stat-n" id="srk">#--</div><div class="stat-l">世界ランク</div></div>
+    </div>
+
+    <div id="d-diag"></div>
+
+    <div class="sec-head"><div class="sec-title">今日のレシピ</div><div class="sec-line"></div></div>
+    <div class="recipe-list" id="d-recs"></div>
+
+    <div class="sec-head"><div class="sec-title">コラム</div><div class="sec-line"></div></div>
+    <div id="dash-cols" style="display:flex;flex-direction:column;gap:8px;margin-bottom:1.25rem"></div>
+
+    <div class="sec-head"><div class="sec-title">世界の流派分布</div><div class="sec-line"></div></div>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:1.25rem">
+      <div class="rank-row"><div class="rank-num">1</div><div class="rank-flag">🇯🇵</div><div class="rank-info"><div class="rank-country">日本</div><div class="rank-style">巻き 62% / ふわとろ 38%</div></div><div class="rank-bar-wrap"><div class="rank-bar-bg"><div class="rank-bar" style="width:95%"></div></div></div></div>
+      <div class="rank-row"><div class="rank-num">2</div><div class="rank-flag">🇫🇷</div><div class="rank-info"><div class="rank-country">フランス</div><div class="rank-style">ふわとろ 78% / 巻き 22%</div></div><div class="rank-bar-wrap"><div class="rank-bar-bg"><div class="rank-bar" style="width:72%"></div></div></div></div>
+      <div class="rank-row"><div class="rank-num">3</div><div class="rank-flag">🇰🇷</div><div class="rank-info"><div class="rank-country">韓国</div><div class="rank-style">ふわとろ 55% / 巻き 45%</div></div><div class="rank-bar-wrap"><div class="rank-bar-bg"><div class="rank-bar" style="width:60%"></div></div></div></div>
+      <div class="rank-row"><div class="rank-num">4</div><div class="rank-flag">🇺🇸</div><div class="rank-info"><div class="rank-country">アメリカ</div><div class="rank-style">ふわとろ 81% / 巻き 19%</div></div><div class="rank-bar-wrap"><div class="rank-bar-bg"><div class="rank-bar" style="width:48%"></div></div></div></div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:.5rem;margin-bottom:1rem">
+      <button class="btn-a btn-p" data-action="nav" data-val="shop">🎫 チケットを購入する</button>
+      <button class="btn-a btn-g" data-action="nav" data-val="req">✉️ レシピ・オムライスをリクエスト</button>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <div class="ni active" data-action="nav" data-val="dash"><span class="ni-icon">🏠</span><div class="ni-label">ホーム</div></div>
+    <div class="ni" data-action="nav" data-val="log"><span class="ni-icon">📝</span><div class="ni-label">ログ</div></div>
+    <div class="ni" data-action="nav" data-val="col"><span class="ni-icon">📖</span><div class="ni-label">コラム</div></div>
+    <div class="ni" data-action="nav" data-val="extra"><span class="ni-icon">✨</span><div class="ni-label">もっと</div></div>
+    <div class="ni" data-action="nav" data-val="shop"><span class="ni-icon">🎫</span><div class="ni-label">チケット</div></div>
+  </div>
+</div>
+
+<!-- ═══ TICKET SHOP ═══ -->
+<div class="screen" id="s-shop">
+  <div class="shop-hero">
+    <div class="shop-top-line"></div>
+    <div class="shop-eyebrow">Premium Service</div>
+    <div class="shop-title">チケット購入</div>
+    <div class="shop-sub">ALL EXCLUSIVE CONTENT UNLOCKED</div>
+    <div class="shop-bot-line"></div>
+  </div>
+
+  <div class="shop-scroll">
+    <div class="shop-body">
+      <div class="sec-head"><div class="sec-title">チケットを選ぶ</div><div class="sec-line"></div></div>
+      <div class="ticket-grid">
+        <div class="tk" data-action="buyTix" data-n="1" data-price="890">
+          <div class="tk-icon">🎫</div>
+          <div class="tk-count">1</div>
+          <div class="tk-unit">TICKET</div>
+          <div class="tk-price">¥890</div>
+          <div class="tk-per">¥890 / 枚</div>
+        </div>
+        <div class="tk popular" data-action="buyTix" data-n="5" data-price="3780">
+          <div class="tk-pop">BEST VALUE</div>
+          <div class="tk-icon">🎫</div>
+          <div class="tk-count">5</div>
+          <div class="tk-unit">TICKETS</div>
+          <div class="tk-price">¥3,780</div>
+          <div class="tk-per">¥756 / 枚</div>
+          <div class="tk-save">15% お得</div>
+        </div>
+        <div class="tk" data-action="buyTix" data-n="12" data-price="7980">
+          <div class="tk-icon">🎫</div>
+          <div class="tk-count">12</div>
+          <div class="tk-unit">TICKETS</div>
+          <div class="tk-price">¥7,980</div>
+          <div class="tk-per">¥665 / 枚</div>
+          <div class="tk-save">25% お得</div>
+        </div>
+      </div>
+
+      <div class="sec-head" style="margin-top:.5rem"><div class="sec-title">チケットの使い道</div><div class="sec-line"></div></div>
+      <div>
+        <div class="use-row"><div class="use-icon">🔓</div><div class="use-info"><div class="use-name">プレミアムレシピ解錠</div><div class="use-desc">シェフ監修の限定レシピにアクセス。毎月10本以上追加。</div></div><div class="use-cost">1枚</div></div>
+        <div class="use-row"><div class="use-icon">✉️</div><div class="use-info"><div class="use-name">レシピリクエスト</div><div class="use-desc">食材・流派・難易度を指定してオリジナルレシピを依頼。72時間以内に制作。</div></div><div class="use-cost">3枚</div></div>
+        <div class="use-row"><div class="use-icon">🧑‍🍳</div><div class="use-info"><div class="use-name">オムライス作成リクエスト</div><div class="use-desc">監修シェフが実際にあなたの指定したオムライスを制作・動画で届ける。</div></div><div class="use-cost">8枚</div></div>
+        <div class="use-row"><div class="use-icon">📊</div><div class="use-info"><div class="use-name">AIログ詳細分析</div><div class="use-desc">過去のログをAIが分析し、あなた専用の改善レポートを生成。</div></div><div class="use-cost">2枚</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <div class="ni" data-action="nav" data-val="dash"><span class="ni-icon">🏠</span><div class="ni-label">ホーム</div></div>
+    <div class="ni" data-action="nav" data-val="log"><span class="ni-icon">📝</span><div class="ni-label">ログ</div></div>
+    <div class="ni" data-action="nav" data-val="col"><span class="ni-icon">📖</span><div class="ni-label">コラム</div></div>
+    <div class="ni" data-action="nav" data-val="extra"><span class="ni-icon">✨</span><div class="ni-label">もっと</div></div>
+    <div class="ni active" data-action="nav" data-val="shop"><span class="ni-icon">🎫</span><div class="ni-label">チケット</div></div>
+  </div>
+</div>
+
+<!-- ═══ REQUEST ═══ -->
+<div class="screen" id="s-req">
+  <div class="req-page-header">
+    <div class="page-back" data-action="nav" data-val="dash">←</div>
+    <div class="page-title">Request</div>
+  </div>
+
+  <div class="req-scroll">
+    <div style="padding-top:1rem">
+      <div class="ticket-bar">
+        <div class="tb-label">🎫 現在のチケット残高</div>
+        <div class="tb-count" id="r-tix">3 枚</div>
+      </div>
+
+      <div class="sec-head"><div class="sec-title">リクエストの種類</div><div class="sec-line"></div></div>
+      <div class="rtype-grid" style="margin-bottom:1.25rem">
+        <div class="rtk sel" id="rt-recipe" data-action="selRT" data-val="recipe">
+          <div class="rtk-icon">✉️</div>
+          <div class="rtk-name">レシピ<br>リクエスト</div>
+          <div class="rtk-cost">3 TICKETS</div>
+        </div>
+        <div class="rtk" id="rt-omu" data-action="selRT" data-val="omu">
+          <div class="rtk-icon">🧑‍🍳</div>
+          <div class="rtk-name">オムライス<br>作成依頼</div>
+          <div class="rtk-cost">8 TICKETS</div>
+        </div>
+      </div>
+
+      <div class="sec-head"><div class="sec-title">リクエスト内容</div><div class="sec-line"></div></div>
+      <div class="rf"><label>流派</label>
+        <select>
+          <option>ふわとろ派（半熟・フランス式）</option>
+          <option>巻き派（薄焼き・伝統式）</option>
+          <option>どちらでも</option>
+        </select>
+      </div>
+      <div class="rf"><label>使いたい食材・テーマ</label>
+        <input type="text" placeholder="例：トリュフ、夏野菜、和風だし..."/>
+      </div>
+      <div class="rf"><label>難易度</label>
+        <select>
+          <option>初級（家庭でできる）</option>
+          <option>中級（少し挑戦あり）</option>
+          <option>上級（プロ技法）</option>
+        </select>
+      </div>
+      <div class="rf"><label>こだわり・詳細</label>
+        <textarea placeholder="例：低温調理を使った半熟卵が好き。ライスはバター炒めで、ソースはデミグラスベースにしてほしい。"></textarea>
+      </div>
+
+      <div class="cost-bar">
+        <div>
+          <div class="cost-label">消費チケット</div>
+          <div class="cost-after" id="cost-after">残高: 3枚 → リクエスト後: 0枚</div>
+        </div>
+        <div class="cost-num" id="cost-num">3 枚</div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:.5rem">
+        <button class="btn-a btn-p" data-action="submitReq">リクエストを送る</button>
+        <button class="btn-a btn-g" data-action="nav" data-val="dash">キャンセル</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <div class="ni" data-action="nav" data-val="dash"><span class="ni-icon">🏠</span><div class="ni-label">ホーム</div></div>
+    <div class="ni" data-action="nav" data-val="log"><span class="ni-icon">📝</span><div class="ni-label">ログ</div></div>
+    <div class="ni" data-action="nav" data-val="col"><span class="ni-icon">📖</span><div class="ni-label">コラム</div></div>
+    <div class="ni" data-action="nav" data-val="extra"><span class="ni-icon">✨</span><div class="ni-label">もっと</div></div>
+    <div class="ni active" data-action="nav" data-val="req"><span class="ni-icon">✉️</span><div class="ni-label">依頼</div></div>
+  </div>
+</div>
+
+<!-- ═══ LOG ═══ -->
+<div class="screen" id="s-log">
+  <div class="log-page-header">
+    <div class="page-back" data-action="nav" data-val="dash">←</div>
+    <div class="page-title">Today's Log</div>
+  </div>
+
+  <div class="log-scroll">
+    <div style="padding-top:1rem">
+      <div class="lf"><label>卵の銘柄</label><input type="text" placeholder="例：コープ有精卵、名古屋コーチン"/></div>
+      <div class="lf"><label>フライパンの材質</label>
+        <select><option>テフロン加工</option><option>鉄製スキレット</option><option>銅製パン</option><option>ステンレス</option><option>窒化鉄</option></select>
+      </div>
+      <div class="lf"><label>火力の推移</label>
+        <div class="heat-row">
+          <div class="hb" data-action="selH">弱火</div>
+          <div class="hb sel" data-action="selH">中火</div>
+          <div class="hb" data-action="selH">強火</div>
+          <div class="hb" data-action="selH">強→弱</div>
+        </div>
+      </div>
+      <div class="slf lf"><label><span>ソースの粘度</span><span id="vo" style="color:var(--gold);font-weight:500">サラサラ系</span></label><input type="range" min="1" max="5" value="2" step="1" id="vo-range" oninput="updV(this.value)"/></div>
+      <div class="lf"><label>仕上がり評価</label>
+        <div class="star-row" id="stars">
+          <span class="star" data-action="setStar" data-val="1">⭐</span>
+          <span class="star" data-action="setStar" data-val="2">⭐</span>
+          <span class="star" data-action="setStar" data-val="3">⭐</span>
+          <span class="star" data-action="setStar" data-val="4">⭐</span>
+          <span class="star" data-action="setStar" data-val="5">⭐</span>
+        </div>
+      </div>
+      <div class="lf"><label>メモ</label><textarea placeholder="気づいたこと、次回への改善点..."></textarea></div>
+      <div style="display:flex;flex-direction:column;gap:.5rem">
+        <button class="btn-a btn-p" data-action="saveLog">ログを保存する</button>
+        <button class="btn-a btn-g" data-action="nav" data-val="dash">← ホームに戻る</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <div class="ni" data-action="nav" data-val="dash"><span class="ni-icon">🏠</span><div class="ni-label">ホーム</div></div>
+    <div class="ni active" data-action="nav" data-val="log"><span class="ni-icon">📝</span><div class="ni-label">ログ</div></div>
+    <div class="ni" data-action="nav" data-val="extra"><span class="ni-icon">✨</span><div class="ni-label">もっと</div></div>
+    <div class="ni" data-action="nav" data-val="shop"><span class="ni-icon">🎫</span><div class="ni-label">チケット</div></div>
+    <div class="ni" data-action="nav" data-val="req"><span class="ni-icon">✉️</span><div class="ni-label">依頼</div></div>
+  </div>
+</div>
+
+<!-- ═══ COLUMN SCREEN ═══ -->
+<div class="screen" id="s-col">
+  <div style="background:var(--dark);padding:calc(env(safe-area-inset-top,20px) + 1rem) 1rem .875rem">
+    <div style="font-family:var(--serif);font-size:20px;font-weight:600;font-style:italic;color:#F5EDD8">Column</div>
+    <div style="font-size:9px;color:rgba(201,168,76,.5);letter-spacing:.18em;margin-top:2px">読む・学ぶ・深める</div>
+  </div>
+
+  <div style="flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch">
+    <div style="display:flex;gap:6px;padding:.875rem 1rem .5rem;flex-wrap:wrap" id="col-filters-app">
+      <button class="col-flt-btn" data-cf="all" style="padding:5px 12px;border:0.5px solid var(--color-border-secondary);border-radius:20px;font-size:11px;cursor:pointer;background:var(--acc);color:#fff;font-family:var(--sans);font-weight:700">すべて</button>
+      <button class="col-flt-btn" data-cf="fuwa" style="padding:5px 12px;border:0.5px solid var(--color-border-secondary);border-radius:20px;font-size:11px;cursor:pointer;background:var(--bg);color:var(--txs);font-family:var(--sans)">ふわとろ派</button>
+      <button class="col-flt-btn" data-cf="maki" style="padding:5px 12px;border:0.5px solid var(--color-border-secondary);border-radius:20px;font-size:11px;cursor:pointer;background:var(--bg);color:var(--txs);font-family:var(--sans)">巻き派</button>
+      <button class="col-flt-btn" data-cf="both" style="padding:5px 12px;border:0.5px solid var(--color-border-secondary);border-radius:20px;font-size:11px;cursor:pointer;background:var(--bg);color:var(--txs);font-family:var(--sans)">両流派</button>
+    </div>
+    <div style="padding:.5rem 1rem calc(72px + env(safe-area-inset-bottom,0px))" id="col-list-app"></div>
+  </div>
+
+  <div class="bottom-nav">
+    <div class="ni" data-action="nav" data-val="dash"><span class="ni-icon">🏠</span><div class="ni-label">ホーム</div></div>
+    <div class="ni" data-action="nav" data-val="log"><span class="ni-icon">📝</span><div class="ni-label">ログ</div></div>
+    <div class="ni active" data-action="nav" data-val="col"><span class="ni-icon">📖</span><div class="ni-label">コラム</div></div>
+    <div class="ni" data-action="nav" data-val="extra"><span class="ni-icon">✨</span><div class="ni-label">もっと</div></div>
+    <div class="ni" data-action="nav" data-val="shop"><span class="ni-icon">🎫</span><div class="ni-label">チケット</div></div>
+  </div>
+</div>
+
+<!-- ═══ EXTRA: Gallery / Pan / ASMR ═══ -->
+<div class="screen" id="s-extra">
+  <div style="background:var(--dark);padding:calc(env(safe-area-inset-top,20px) + 1rem) 1rem .875rem;border-bottom:.5px solid rgba(201,168,76,.2)">
+    <div style="font-family:var(--serif);font-size:20px;font-weight:600;font-style:italic;color:#F5EDD8">Premium Features</div>
+    <div style="font-size:9px;color:rgba(201,168,76,.5);letter-spacing:.18em;margin-top:2px">限定機能</div>
+  </div>
+
+  <div style="flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:1rem 1rem calc(72px + env(safe-area-inset-bottom,0px))">
+
+    <!-- Sub-tabs -->
+    <div style="display:flex;gap:6px;margin-bottom:1.25rem;padding:4px;background:var(--bg2);border-radius:10px">
+      <div class="extra-tab active" data-etab="gallery" style="flex:1;padding:8px 4px;text-align:center;border-radius:8px;cursor:pointer;font-size:11px;color:var(--txs);transition:all .2s;font-weight:500">
+        <span style="font-size:16px;display:block;margin-bottom:2px">📸</span>断面ギャラリー
+      </div>
+      <div class="extra-tab" data-etab="pan" style="flex:1;padding:8px 4px;text-align:center;border-radius:8px;cursor:pointer;font-size:11px;color:var(--txs);transition:all .2s;font-weight:500">
+        <span style="font-size:16px;display:block;margin-bottom:2px">🍳</span>フライパンログ
+      </div>
+      <div class="extra-tab" data-etab="asmr" style="flex:1;padding:8px 4px;text-align:center;border-radius:8px;cursor:pointer;font-size:11px;color:var(--txs);transition:all .2s;font-weight:500">
+        <span style="font-size:16px;display:block;margin-bottom:2px">🎵</span>ASMRタイマー
+      </div>
+    </div>
+
+    <!-- GALLERY TAB -->
+    <div class="extra-panel" id="ep-gallery">
+      <div style="border:1.5px dashed var(--color-border-secondary);border-radius:12px;padding:1.25rem;text-align:center;cursor:pointer;margin-bottom:1rem;background:var(--bg2);transition:all .2s" id="gallery-upload-btn">
+        <div style="font-size:28px;margin-bottom:.4rem">📷</div>
+        <div style="font-size:13px;color:var(--txs)">断面写真をアップロード</div>
+        <div style="font-size:10px;color:var(--txs);opacity:.7;margin-top:3px">卵の厚み・ライスの詰め具合・断面を記録</div>
+      </div>
+      <div style="display:flex;gap:6px;margin-bottom:1rem;flex-wrap:wrap" id="gallery-filters">
+        <button class="gf-btn gf-active" data-gf="all" style="padding:5px 12px;border:0.5px solid var(--color-border-secondary);border-radius:20px;font-size:11px;cursor:pointer;background:var(--bg);color:var(--txs);font-family:var(--sans);transition:all .2s">すべて</button>
+        <button class="gf-btn" data-gf="fuwa" style="padding:5px 12px;border:0.5px solid var(--color-border-secondary);border-radius:20px;font-size:11px;cursor:pointer;background:var(--bg);color:var(--txs);font-family:var(--sans);transition:all .2s">ふわとろ派</button>
+        <button class="gf-btn" data-gf="maki" style="padding:5px 12px;border:0.5px solid var(--color-border-secondary);border-radius:20px;font-size:11px;cursor:pointer;background:var(--bg);color:var(--txs);font-family:var(--sans);transition:all .2s">巻き派</button>
+        <button class="gf-btn" data-gf="perfect" style="padding:5px 12px;border:0.5px solid var(--color-border-secondary);border-radius:20px;font-size:11px;cursor:pointer;background:var(--bg);color:var(--txs);font-family:var(--sans);transition:all .2s">★ 傑作</button>
+      </div>
+      <div style="background:var(--bg);border:0.5px solid var(--color-border-secondary);border-radius:12px;padding:1rem;margin-bottom:1rem;display:none" id="gallery-detail-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem">
+          <div style="font-family:var(--serif);font-size:16px;font-weight:600;font-style:italic;color:var(--tx)" id="gd-title"></div>
+          <button id="gd-close" style="background:none;border:none;font-size:18px;color:var(--txs);cursor:pointer;line-height:1">✕</button>
+        </div>
+        <div style="border-radius:8px;overflow:hidden;margin-bottom:.75rem;height:72px" id="gd-cross"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px" id="gd-stats"></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px" id="gallery-grid"></div>
+    </div>
+
+    <!-- PAN TAB -->
+    <div class="extra-panel" id="ep-pan" style="display:none">
+      <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:1rem" id="pan-list"></div>
+      <button id="add-pan-btn" style="width:100%;padding:12px;border:1.5px dashed var(--color-border-secondary);border-radius:12px;background:transparent;font-family:var(--sans);font-size:13px;color:var(--txs);cursor:pointer;transition:all .2s">＋ フライパンを追加する</button>
+    </div>
+
+    <!-- ASMR TAB -->
+    <div class="extra-panel" id="ep-asmr" style="display:none">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:1rem" id="asmr-sounds">
+        <div class="asmr-sc active" data-sound="toku" style="border:0.5px solid var(--acc);background:var(--acc-l);border-radius:12px;padding:.875rem;cursor:pointer;text-align:center;transition:all .2s">
+          <div style="font-size:26px;margin-bottom:6px">🥚</div>
+          <div style="font-size:12px;font-weight:500;color:var(--tx);margin-bottom:2px">卵を溶く音</div>
+          <div style="font-size:10px;color:var(--txs)">箸がボウルに触れる音</div>
+        </div>
+        <div class="asmr-sc" data-sound="ton" style="border:0.5px solid var(--color-border-tertiary);border-radius:12px;padding:.875rem;cursor:pointer;text-align:center;transition:all .2s;background:var(--bg)">
+          <div style="font-size:26px;margin-bottom:6px">🍳</div>
+          <div style="font-size:12px;font-weight:500;color:var(--tx);margin-bottom:2px">トントン音</div>
+          <div style="font-size:10px;color:var(--txs)">フライパンを叩く振動</div>
+        </div>
+        <div class="asmr-sc" data-sound="sizzle" style="border:0.5px solid var(--color-border-tertiary);border-radius:12px;padding:.875rem;cursor:pointer;text-align:center;transition:all .2s;background:var(--bg)">
+          <div style="font-size:26px;margin-bottom:6px">🔥</div>
+          <div style="font-size:12px;font-weight:500;color:var(--tx);margin-bottom:2px">ジュワ〜音</div>
+          <div style="font-size:10px;color:var(--txs)">バターが溶ける瞬間</div>
+        </div>
+        <div class="asmr-sc" data-sound="fold" style="border:0.5px solid var(--color-border-tertiary);border-radius:12px;padding:.875rem;cursor:pointer;text-align:center;transition:all .2s;background:var(--bg)">
+          <div style="font-size:26px;margin-bottom:6px">🌀</div>
+          <div style="font-size:12px;font-weight:500;color:var(--tx);margin-bottom:2px">折り返し音</div>
+          <div style="font-size:10px;color:var(--txs)">ヘラで卵を折る音</div>
+        </div>
+      </div>
+      <div style="margin-bottom:1rem">
+        <div style="font-size:10px;color:var(--txs);margin-bottom:.5rem;letter-spacing:.08em">時間プリセット</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="asmr-preset" data-sec="30" style="padding:5px 12px;border:0.5px solid var(--color-border-secondary);border-radius:20px;font-size:11px;cursor:pointer;background:var(--bg);color:var(--txs);font-family:var(--sans)">30秒</button>
+          <button class="asmr-preset" data-sec="60" style="padding:5px 12px;border:0.5px solid var(--color-border-secondary);border-radius:20px;font-size:11px;cursor:pointer;background:var(--bg);color:var(--txs);font-family:var(--sans)">1分</button>
+          <button class="asmr-preset" data-sec="90" style="padding:5px 12px;border:0.5px solid var(--color-border-secondary);border-radius:20px;font-size:11px;cursor:pointer;background:var(--bg);color:var(--txs);font-family:var(--sans)">1分30秒</button>
+          <button class="asmr-preset" data-sec="120" style="padding:5px 12px;border:0.5px solid var(--color-border-secondary);border-radius:20px;font-size:11px;cursor:pointer;background:var(--bg);color:var(--txs);font-family:var(--sans)">2分</button>
+          <button class="asmr-preset" data-sec="180" style="padding:5px 12px;border:0.5px solid var(--color-border-secondary);border-radius:20px;font-size:11px;cursor:pointer;background:var(--bg);color:var(--txs);font-family:var(--sans)">3分</button>
+        </div>
+      </div>
+      <div style="background:var(--dark);border-radius:16px;padding:1.5rem 1rem;text-align:center;margin-bottom:.875rem">
+        <div style="font-size:9px;color:rgba(201,168,76,.5);letter-spacing:.2em;margin-bottom:.5rem">ASMR COUNTDOWN TIMER</div>
+        <div style="position:relative;width:110px;height:110px;margin:0 auto .875rem">
+          <svg width="110" height="110" viewBox="0 0 110 110" style="transform:rotate(-90deg)">
+            <circle cx="55" cy="55" r="46" fill="none" stroke="rgba(201,168,76,.15)" stroke-width="7"/>
+            <circle id="asmr-arc" cx="55" cy="55" r="46" fill="none" stroke="#C9A84C" stroke-width="7" stroke-linecap="round" stroke-dasharray="289" stroke-dashoffset="0"/>
+          </svg>
+          <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center">
+            <div style="font-family:var(--serif);font-size:20px;font-weight:600;color:#F5EDD8" id="asmr-pct">100%</div>
+            <div style="font-size:9px;color:rgba(201,168,76,.5);letter-spacing:.08em">残り</div>
+          </div>
+        </div>
+        <div style="font-family:var(--serif);font-size:56px;font-weight:600;color:#F5EDD8;line-height:1;margin-bottom:.25rem">
+          <span id="asmr-mm" style="color:#C9A84C">01</span>:<span id="asmr-ss" style="color:#C9A84C">00</span>
+        </div>
+        <div style="font-size:11px;color:rgba(201,168,76,.6);letter-spacing:.08em;margin-bottom:1rem" id="asmr-phase">卵を溶く音 — タップしてスタート</div>
+        <div style="height:36px;display:flex;align-items:center;justify-content:center;gap:3px;margin-bottom:1rem" id="asmr-wave"></div>
+        <div style="display:flex;gap:8px;justify-content:center">
+          <button id="asmr-reset" style="padding:10px 20px;border-radius:8px;font-family:var(--sans);font-size:12px;font-weight:700;cursor:pointer;border:0.5px solid rgba(201,168,76,.3);background:rgba(201,168,76,.1);color:#C9A84C;letter-spacing:.06em">リセット</button>
+          <button id="asmr-start" style="padding:10px 24px;border-radius:8px;font-family:var(--sans);font-size:12px;font-weight:700;cursor:pointer;border:none;background:#C9A84C;color:#0E0C08;letter-spacing:.06em">スタート</button>
+        </div>
+      </div>
+      <div id="asmr-done" style="padding:10px 14px;background:rgba(201,168,76,.1);border:0.5px solid rgba(201,168,76,.25);border-radius:8px;font-size:11px;color:#8B6914;text-align:center;display:none"></div>
+    </div>
+
+  </div>
+
+  <div class="bottom-nav">
+    <div class="ni" data-action="nav" data-val="dash"><span class="ni-icon">🏠</span><div class="ni-label">ホーム</div></div>
+    <div class="ni" data-action="nav" data-val="log"><span class="ni-icon">📝</span><div class="ni-label">ログ</div></div>
+    <div class="ni active" data-action="nav" data-val="extra"><span class="ni-icon">✨</span><div class="ni-label">もっと</div></div>
+    <div class="ni" data-action="nav" data-val="shop"><span class="ni-icon">🎫</span><div class="ni-label">チケット</div></div>
+    <div class="ni" data-action="nav" data-val="req"><span class="ni-icon">✉️</span><div class="ni-label">依頼</div></div>
+  </div>
+</div>
+
+<!-- RECIPE DETAIL MODAL -->
+<div id="recipe-detail-modal" style="display:none;position:absolute;inset:0;background:rgba(14,12,8,.6);z-index:200;align-items:flex-end;justify-content:center">
+  <div style="background:#FAF7F0;border-radius:20px 20px 0 0;width:100%;max-height:90%;overflow-y:auto;padding:0 0 calc(env(safe-area-inset-bottom,0px) + 1rem)">
+    <div style="position:relative">
+      <img id="rdm-img" style="width:100%;height:200px;object-fit:cover;border-radius:20px 20px 0 0;display:none" alt=""/>
+      <div id="rdm-img-placeholder" style="width:100%;height:140px;background:linear-gradient(135deg,#F9F4E8,#E8D5A0);border-radius:20px 20px 0 0;display:flex;align-items:center;justify-content:center;font-size:52px">&#129368;</div>
+      <button data-action="closeRecipeDetail" style="position:absolute;top:14px;right:14px;width:30px;height:30px;border-radius:50%;background:rgba(0,0,0,.35);color:#fff;border:none;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1">&#10005;</button>
+    </div>
+    <div style="padding:1.125rem 1.25rem 1rem">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:.5rem">
+        <div style="font-family:var(--serif);font-size:20px;font-weight:600;font-style:italic;color:#1C1810;line-height:1.3;flex:1;margin-right:.75rem" id="rdm-name"></div>
+        <div id="rdm-tag" style="flex-shrink:0"></div>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:.875rem;flex-wrap:wrap" id="rdm-badges"></div>
+      <div style="font-size:12px;color:#888;line-height:1.7;margin-bottom:1rem" id="rdm-desc"></div>
+      <div style="background:#F0EBE0;border-radius:8px;padding:.875rem;margin-bottom:1rem">
+        <div style="font-size:10px;color:#888;letter-spacing:.08em;margin-bottom:.5rem">使用食材</div>
+        <div style="font-size:13px;color:#1C1810;line-height:1.7" id="rdm-ingredients"></div>
+      </div>
+      <button id="rdm-unlock-btn" data-action="unlockFromDetail" style="width:100%;padding:13px;background:var(--gold);color:#0E0C08;border:none;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;letter-spacing:.06em;display:none">&#128275; チケット1枚で解錠する</button>
+      <div id="rdm-unlocked-msg" style="text-align:center;padding:.875rem;font-size:13px;color:#2D7A3A;font-weight:500;display:none">&#10003; 解錠済み — レシピを楽しんでください</div>
+    </div>
+  </div>
+</div>
+
+<div id="install-banner">
+  <div class="ib-icon">&#129368;</div>
+  <div class="ib-text">
+    <div class="ib-title">Omelet Rice Master</div>
+    <div class="ib-sub">ホーム画面に追加してアプリとして使う</div>
+  </div>
+  <button class="ib-btn" id="btn-install">追加する</button>
+  <button class="ib-close" id="btn-install-dismiss">&#10005;</button>
+</div>
+
+<div id="update-banner">
+  <div class="ub-text">&#9889; 新しいバージョンが利用可能です</div>
+  <button class="ub-btn" id="btn-update">更新する</button>
+</div>
+
+<div id="toast"></div>
+</div>
+
+<script>
+// ── STATE ──
+var U = JSON.parse(localStorage.getItem('orm_user') || 'null') || {name:'',gender:'',country:'',faction:'fuwa'};
+var tickets = parseInt(localStorage.getItem('orm_tickets') || '3');
+var logCnt = parseInt(localStorage.getItem('orm_logs') || '0');
+var reqType = 'recipe';
+var diagnosed = false;
+
+function save() {
+  localStorage.setItem('orm_user', JSON.stringify(U));
+  localStorage.setItem('orm_tickets', tickets);
+  localStorage.setItem('orm_logs', logCnt);
+}
+
+// ── SCREEN ──
+function show(id) {
+  document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('active');});
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function goOb() { show('s-ob'); }
+function demoLogin() {
+  if (!U.name) { U = {name:'田中',gender:'男性',country:'🇯🇵 日本',faction:'fuwa'}; save(); }
+  buildDash(); show('s-dash');
+}
+
+// ── ONBOARDING ──
+function selG(el) {
+  document.querySelectorAll('.gbtn').forEach(function(b){b.classList.remove('sel');});
+  el.classList.add('sel');
+  U.gender = el.textContent;
+}
+
+function selF(f) {
+  U.faction = f; save();
+  document.querySelectorAll('.fc').forEach(function(c){c.classList.remove('sel');});
+  document.getElementById(f === 'fuwa' ? 'cf' : 'cm').classList.add('sel');
+  document.getElementById('b2').disabled = false;
+}
+
+function ob2() {
+  var n = document.getElementById('nm').value.trim();
+  if (!n) { document.getElementById('nm').focus(); return; }
+  U.name = n;
+  U.country = document.getElementById('cn').value;
+  save();
+  document.getElementById('ob1').style.display = 'none';
+  document.getElementById('ob2').style.display = 'block';
+}
+
+function ob1b() {
+  document.getElementById('ob2').style.display = 'none';
+  document.getElementById('ob1').style.display = 'block';
+}
+
+function ob3() {
+  if (!U.faction) return;
+  document.getElementById('ob2').style.display = 'none';
+  document.getElementById('ob3').style.display = 'block';
+  var iF = U.faction === 'fuwa';
+  document.getElementById('wtitle').textContent = iF ? (U.name+'さん、ふわとろの道へ。') : (U.name+'さん、巻きの道へ。');
+  document.getElementById('wbody').textContent = iF
+    ? '半熟の黄金を追い求める者よ、ここはあなたの聖地です。ナイフを入れる瞬間の歓喜を、ともに探求しましょう。'
+    : '伝統の包み技術に宿る美を追う者よ、ここはあなたの道場です。完璧な一巻きへの道を、ともに歩みましょう。';
+  document.getElementById('wbadge').textContent = iF ? '♛ ふわとろ派 認定' : '♛ 巻き派 認定';
+}
+
+function startApp() { buildDash(); show('s-dash'); }
+
+// ── DASHBOARD ──
+function buildDash() {
+  var iF = U.faction === 'fuwa';
+  var guestName = U.name || '\u30b2\u30b9\u30c8';
+  document.getElementById('dh-name').textContent = guestName + '\u3055\u3093';
+  document.getElementById('dh-badge').textContent = iF ? '\u2659 \u3075\u308f\u3068\u308d\u6d3e' : '\u2659 \u5dfb\u304d\u6d3e';
+  document.getElementById('dh-tix').textContent = tickets;
+  document.getElementById('srk').textContent = '#' + (312 + logCnt * 7);
+  document.getElementById('sc').textContent = logCnt;
+
+  var diagEl = document.getElementById('d-diag');
+  if (diagEl) {
+    var diagClass = iF ? 'diag-card' : 'diag-card maki';
+    diagEl.className = diagClass;
+    diagEl.setAttribute('data-action', 'diagnose');
+    diagnosed = false;
+  }
+
+  var recs = iF ? [
+    {n:'\u30c8\u30ea\u30e5\u30d5\u9999\u308b\u7a76\u6975\u306e\u3075\u308f\u3068\u308d', m:'\u53753\u500b\u30fb\u30d0\u30bf\u30fc\u30fb\u30c8\u30ea\u30e5\u30d5\u30aa\u30a4\u30eb', premium:true, diff:'\u30d7\u30ed'},
+    {n:'\u30d5\u30e9\u30f3\u30b9\u5f0f\u30d6\u30fc\u30eb\u30fb\u30d6\u30e9\u30f3\u30bd\u30fc\u30b9', m:'\u53753\u500b\u30fb\u767a\u9175\u30d0\u30bf\u30fc\u30fb\u751f\u30af\u30ea\u30fc\u30e0', premium:true, diff:'\u4e0a\u7d1a'},
+    {n:'\u738b\u9053\uff01\u9ec4\u91d1\u3075\u308f\u3068\u308d\u30aa\u30e0\u30e9\u30a4\u30b9', m:'\u53752\u500b\u30fb\u30d0\u30bf\u30fc\u30fb\u30b1\u30c1\u30e3\u30c3\u30d7\u30e9\u30a4\u30b9', premium:false, diff:'\u521d\u7d1a'}
+  ] : [
+    {n:'\u8cc7\u751f\u5802\u30d1\u30fc\u30e9\u30fc\u76f4\u4f1d\u306e\u5dfb\u304d\u6280\u6cd5', m:'\u53752\u500b\u30fb\u6d41\u306e\u8584\u713c\u304d', premium:true, diff:'\u30d7\u30ed'},
+    {n:'\u30d7\u30ed\u306e\u300c\u30c1\u30ad\u30f3\u30e9\u30a4\u30b9\u5305\u307f\u300d\u5b8c\u5168\u7248', m:'\u53752\u500b\u30fb\u6642\u9593\u3092\u304b\u3051\u305f\u8584\u713c\u304d', premium:true, diff:'\u4e0a\u7d1a'},
+    {n:'\u521d\u3081\u3066\u306e\u7f8e\u3057\u3044\u5dfb\u304d\u30aa\u30e0\u30e9\u30a4\u30b9', m:'\u53752\u500b\u30fb\u30b1\u30c1\u30e3\u30c3\u30d7\u30e9\u30a4\u30b9', premium:false, diff:'\u521d\u7d1a'}
+  ];
+
+  var colData = COL_DATA.filter(function(c) {
+    return c.faction === U.faction || c.faction === 'both';
+  }).slice(0, 2);
+
+  var savedRecs = [];
+  try { savedRecs = JSON.parse(localStorage.getItem('orm_admin_recipes') || '[]'); } catch(ex) {}
+
+  var recsEl = document.getElementById('d-recs');
+  if (recsEl) {
+    var rHtml = '';
+    for (var ri = 0; ri < recs.length; ri++) {
+      var r = recs[ri];
+      var sv = null;
+      for (var si = 0; si < savedRecs.length; si++) {
+        if (savedRecs[si].name === r.n) { sv = savedRecs[si]; break; }
+      }
+      var rImg = (sv && sv.img) ? sv.img.replace(/"/g, '') : '';
+      var thumbHtml = rImg
+        ? '<img class="rc-img" src="' + rImg + '" alt=""/>'
+        : '<div class="rc-img-placeholder">&#129368;</div>';
+      rHtml += '<div class="rc" data-action="openDetail"';
+      rHtml += ' data-ridx="' + ri + '"';
+      rHtml += ' data-rimg="' + rImg + '"';
+      rHtml += ' data-premium="' + (r.premium ? '1' : '0') + '">';
+      rHtml += thumbHtml;
+      rHtml += '<div class="rc-body">';
+      rHtml += '<div class="rc-num">' + (ri < 9 ? '0' : '') + (ri + 1) + '</div>';
+      rHtml += '<div class="rc-info">';
+      rHtml += '<div class="rc-name">' + r.n + '</div>';
+      rHtml += '<div class="rc-meta">' + r.m + '</div>';
+      rHtml += '</div>';
+      rHtml += r.premium
+        ? '<div class="rc-tag gold">&#128275; 1\u679a</div>'
+        : '<div class="rc-tag">FREE</div>';
+      rHtml += '</div></div>';
+    }
+    recsEl.innerHTML = rHtml;
+  }
+
+  var colsEl = document.getElementById('dash-cols');
+  if (colsEl) {
+    var cHtml = '';
+    for (var ci = 0; ci < colData.length; ci++) {
+      var col = colData[ci];
+      cHtml += '<div style="background:#FAF7F0;border:0.5px solid rgba(0,0,0,.08);border-radius:10px;padding:.875rem;cursor:pointer;margin-bottom:8px" data-action="nav" data-val="col">';
+      cHtml += '<div style="font-size:10px;color:#9A8E7A;margin-bottom:4px">' + col.cat + '</div>';
+      cHtml += '<div style="font-size:13px;font-weight:500;color:#1C1810;margin-bottom:3px;line-height:1.4">' + col.title + '</div>';
+      cHtml += '<div style="font-size:10px;color:#9A8E7A">' + col.pv.toLocaleString() + ' PV \xb7 ' + col.date + '</div>';
+      cHtml += '</div>';
+    }
+    cHtml += '<div style="text-align:center;margin-top:4px">';
+    cHtml += '<button data-action="nav" data-val="col" style="font-size:11px;color:#C9A84C;background:none;border:none;cursor:pointer;font-family:inherit">';
+    cHtml += '\u30b3\u30e9\u30e0\u3092\u3059\u3079\u3066\u898b\u308b \u2192</button></div>';
+    colsEl.innerHTML = cHtml;
+  }
+}
+
+function diagnose() {
+  if (diagnosed) return; diagnosed = true;
+  var iF = U.faction === 'fuwa';
+  var dx = iF ? [
+    '今日の卵は「超コク型」。濃厚な黄身が溢れ出す運命の一日。',
+    '今日の卵は「軽やかふわ型」。エアリーな食感が際立つ絶好の日。',
+    '今日の卵は「黄金バランス型」。半熟加減が最高潮に達する好機！',
+  ] : [
+    '今日の卵は「しなやか薄焼き型」。美しい包みが決まる予感。',
+    '今日の卵は「職人気質型」。技術が際立つ、鍛錬の一日。',
+    '今日の卵は「伝統美型」。古典的な巻きの真髄を体現できる日！',
+  ];
+  document.getElementById('dres').textContent = dx[Math.floor(Math.random() * dx.length)];
+}
+
+var currentRecipeData = null;
+
+function openRecipeDetail(recData, imgSrc, isPremium, isUnlocked) {
+  currentRecipeData = recData;
+  var modal = document.getElementById('recipe-detail-modal');
+  var img = document.getElementById('rdm-img');
+  var placeholder = document.getElementById('rdm-img-placeholder');
+  if(imgSrc){ img.src=imgSrc; img.style.display='block'; placeholder.style.display='none'; }
+  else { img.style.display='none'; placeholder.style.display='flex'; }
+  document.getElementById('rdm-name').textContent = recData.n;
+  var tagEl = document.getElementById('rdm-tag');
+  tagEl.innerHTML = isPremium
+    ? '<span style="font-size:9px;padding:2px 8px;border:.5px solid #C9A84C;border-radius:2px;color:#8B6914;background:#F9F4E8">1枚</span>'
+    : '<span style="font-size:9px;padding:2px 8px;border:.5px solid #DDD;border-radius:2px;color:#AAA">FREE</span>';
+  var fBg = recData.faction==='fuwa' ? '#FFF3DC' : '#FFEEED';
+  var fTx = recData.faction==='fuwa' ? '#7A4A00' : '#6B1A18';
+  var fLbl = recData.faction==='fuwa' ? 'ふわとろ派' : '巻き派';
+  document.getElementById('rdm-badges').innerHTML =
+    '<span style="font-size:9px;padding:2px 8px;background:'+fBg+';color:'+fTx+';border-radius:10px;font-weight:500">'+fLbl+'</span>'
+    +(recData.diff?'<span style="font-size:9px;padding:2px 8px;background:#F4F0E8;color:#9A8E7A;border-radius:10px">'+recData.diff+'</span>':'');
+  document.getElementById('rdm-desc').textContent = recData.desc || 'シェフ監修の本格レシピです。詳細な手順と火加減のコツをご覧ください。';
+  document.getElementById('rdm-ingredients').textContent = recData.m || '卵・バター・ケチャップライス';
+  var unlockBtn = document.getElementById('rdm-unlock-btn');
+  var unlockedMsg = document.getElementById('rdm-unlocked-msg');
+  if(isPremium && !isUnlocked){ unlockBtn.style.display='block'; unlockedMsg.style.display='none'; }
+  else if(isPremium && isUnlocked){ unlockBtn.style.display='none'; unlockedMsg.style.display='block'; }
+  else { unlockBtn.style.display='none'; unlockedMsg.style.display='none'; }
+  modal.style.display='flex';
+}
+
+function unlockRec() {
+  if (tickets < 1) { toast('チケットが不足しています'); return; }
+  tickets--; save();
+  document.getElementById('dh-tix').textContent = tickets;
+  toast('レシピを解錠しました！（残り ' + tickets + ' 枚）');
+}
+
+// ── SHOP ──
+function buyTix(n) {
+  tickets += n; save();
+  document.getElementById('dh-tix').textContent = tickets;
+  updateReqUI();
+  toast('🎫 チケット ' + n + ' 枚を購入しました！');
+}
+
+// ── REQUEST ──
+function selRT(t) {
+  reqType = t;
+  document.getElementById('rt-recipe').classList.toggle('sel', t === 'recipe');
+  document.getElementById('rt-omu').classList.toggle('sel', t === 'omu');
+  updateReqUI();
+}
+
+function updateReqUI() {
+  var cost = reqType === 'omu' ? 8 : 3;
+  var after = Math.max(0, tickets - cost);
+  if (document.getElementById('cost-num')) {
+    document.getElementById('cost-num').textContent = cost + ' 枚';
+    document.getElementById('cost-after').textContent = '残高: ' + tickets + '枚 → リクエスト後: ' + after + '枚';
+  }
+  if (document.getElementById('r-tix')) {
+    document.getElementById('r-tix').textContent = tickets + ' 枚';
+  }
+}
+
+function submitReq() {
+  var cost = reqType === 'omu' ? 8 : 3;
+  if (tickets < cost) { toast('チケットが不足しています'); return; }
+  tickets -= cost; save();
+  document.getElementById('dh-tix').textContent = tickets;
+  var label = reqType === 'omu' ? 'オムライス作成依頼' : 'レシピリクエスト';
+  toast('✉️ ' + label + 'を送信しました！（残り ' + tickets + ' 枚）');
+  updateReqUI();
+  nav('dash');
+}
+
+// ── COLUMN DATA ──
+var COL_DATA = [
+  {id:'C001',title:'半熟の科学 — タンパク質凝固温度を解説',faction:'fuwa',cat:'科学・原理',pv:2841,date:'2025-03-20',lead:'卵が固まる温度は種類によって異なります。ふわとろを実現するためには、タンパク質の凝固温度帯を理解することが鍵です。'},
+  {id:'C002',title:'巻きの美学 — 資生堂パーラーの伝統',faction:'maki',cat:'テクニック',pv:2102,date:'2025-03-15',lead:'老舗洋食店が守り続ける巻き技法の秘密。薄焼き卵の火加減とヘラの角度に込められた職人の哲学を解説します。'},
+  {id:'C003',title:'世界のオムライス事情 — フランスvs日本',faction:'both',cat:'世界のオムライス',pv:1887,date:'2025-03-10',lead:'ふわとろ発祥地・フランスと、巻き文化を育てた日本。両国のオムライス哲学の違いと共通点に迫ります。'},
+  {id:'C004',title:'フライパン材質完全ガイド',faction:'both',cat:'フライパン学',pv:1654,date:'2025-03-05',lead:'鉄・銅・テフロン・窒化鉄…素材によって卵の仕上がりは劇的に変わります。あなたに最適な一本を見つけましょう。'},
+  {id:'C005',title:'バターの選び方で変わる黄金色',faction:'fuwa',cat:'食材研究',pv:1421,date:'2025-02-28',lead:'発酵バターか、無塩バターか。使うバターの種類でふわとろの色と香りが大きく変化します。'},
+];
+var colFaction = 'all';
+
+function renderColsApp(faction){
+  var list = faction && faction !== 'all'
+    ? COL_DATA.filter(function(c){return c.faction===faction||c.faction==='both';})
+    : COL_DATA;
+  var ff = {fuwa:'♛ ふわとろ', maki:'♛ 巻き', both:'両流派'};
+  var fc = {fuwa:'#FFF3DC', maki:'#FFEEED', both:'#E6F1FB'};
+  var tc = {fuwa:'#7A4A00', maki:'#6B1A18', both:'#0C447C'};
+  return list.map(function(c){
+    return '<div style="background:#FAF7F0;border:0.5px solid rgba(0,0,0,.08);border-radius:12px;padding:1rem;cursor:pointer;transition:all .2s;margin-bottom:8px" data-action="nav" data-val="col">'
+      +'<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.5rem">'
+        +'<span style="font-size:9px;padding:3px 8px;border-radius:10px;font-weight:700;background:'+(fc[c.faction]||fc.both)+';color:'+(tc[c.faction]||tc.both)+'">'+(ff[c.faction]||'両流派')+'</span>'
+        +'<span style="font-size:9px;color:#9A8E7A">'+c.cat+'</span>'
+      +'</div>'
+      +'<div style="font-size:13px;font-weight:500;color:#1C1810;margin-bottom:.375rem;line-height:1.4">'+c.title+'</div>'
+      +'<div style="font-size:11px;color:#9A8E7A;line-height:1.6;margin-bottom:.625rem">'+c.lead+'</div>'
+      +'<div style="display:flex;align-items:center;justify-content:space-between">'
+        +'<span style="font-size:10px;color:#9A8E7A">'+c.date+'</span>'
+        +'<span style="font-size:10px;color:#9A8E7A">'+c.pv.toLocaleString()+' PV</span>'
+      +'</div>'
+    +'</div>';
+  }).join('');
+}
+
+function initColScreen(){
+  var list = document.getElementById('col-list-app');
+  if(list) list.innerHTML = renderColsApp(colFaction);
+  document.querySelectorAll('.col-flt-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      colFaction = btn.dataset.cf;
+      document.querySelectorAll('.col-flt-btn').forEach(function(b){
+        b.style.background='#FAF7F0'; b.style.color='#9A8E7A'; b.style.fontWeight='400';
+        b.style.borderColor='rgba(0,0,0,.15)';
+      });
+      btn.style.background='#C9A84C'; btn.style.color='#fff'; btn.style.fontWeight='700';
+      var l=document.getElementById('col-list-app');
+      if(l) l.innerHTML=renderColsApp(colFaction);
+    });
+  });
+}
+
+// ── NAV ──
+function nav(p) {
+  var map = {dash:'s-dash', log:'s-log', col:'s-col', extra:'s-extra', shop:'s-shop', req:'s-req'};
+  show(map[p]);
+  var idx = {dash:0, log:1, col:2, extra:3, shop:4, req:4};
+  document.querySelectorAll('#' + map[p] + ' .ni').forEach(function(n,i){n.classList.toggle('active',i===idx[p]);});
+  if (p === 'req') updateReqUI();
+  if (p === 'dash') buildDash();
+  if (p === 'extra') initExtra();
+  if (p === 'col') initColScreen();
+}
+
+// ── LOG ──
+var vl = ['サラサラ系','やや軽め','バランス型','とろり系','ドロ濃厚！'];
+function updV(v) { document.getElementById('vo').textContent = vl[v-1]; }
+function selH(el) { document.querySelectorAll('.hb').forEach(function(b){b.classList.remove('sel');}); el.classList.add('sel'); }
+function setStar(n) { document.querySelectorAll('.star').forEach(function(s,i){s.classList.toggle('lit',i<n);}); }
+function saveLog() {
+  logCnt++; save();
+  document.getElementById('sc').textContent = logCnt;
+  toast('✅ ログを保存しました');
+  setTimeout(function(){nav('dash');},1200);
+}
+
+// ── TOAST ──
+var toastTimer;
+function toast(msg) {
+  var t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){t.classList.remove('show');},2800);
+}
+
+
+// ── EXTRA FEATURES ──
+var extraInited = false;
+
+// Gallery data
+var galleryData = [
+  {id:1,name:'黄金ふわとろ No.47',date:'2025-03-28',faction:'fuwa',egg:8,rice:'もっちり',sauce:'デミグラス',perfect:true,c:['#F7D96A','#E8A020','#D4923E','#C8883A']},
+  {id:2,name:'巻き職人 第12作',date:'2025-03-25',faction:'maki',egg:6,rice:'ハーフ',sauce:'ケチャップ',perfect:false,c:['#F0D474','#D4923E','#C8883A','#B87830']},
+  {id:3,name:'バタートリュフ断面',date:'2025-03-20',faction:'fuwa',egg:9,rice:'ふんわり',sauce:'トリュフ塩',perfect:true,c:['#FAE890','#F5D060','#ECC040','#D4A020']},
+  {id:4,name:'薄焼き完全包み',date:'2025-03-18',faction:'maki',egg:5,rice:'チキン',sauce:'和風あん',perfect:false,c:['#ECC858','#D4923E','#C07A28','#A86018']},
+  {id:5,name:'限界半熟 99点',date:'2025-03-15',faction:'fuwa',egg:10,rice:'バター炒め',sauce:'生クリーム',perfect:true,c:['#FCF090','#F8E050','#F0C820','#DCA010']},
+  {id:6,name:'伝統の形 巻き道',date:'2025-03-10',faction:'maki',egg:7,rice:'混ぜご飯',sauce:'甘辛',perfect:false,c:['#E8C050','#D4923E','#C07830','#A86020']},
+];
+var galleryFilter = 'all';
+
+// Pan data
+var panData = [
+  {id:1,name:'鉄製スキレット 28cm',mat:'鉄製',icon:'🍳',col:'#44444122',count:312,ms:[100,250,500,1000],titles:['見習い職人','半人前','一人前の鉄人','鉄の伝道師']},
+  {id:2,name:'銅製パン 24cm',mat:'銅製',icon:'🥘',col:'#B8703022',count:87,ms:[50,100,200,500],titles:['銅の入門','銅の使い手','銅の達人','銅の神']},
+  {id:3,name:'テフロン 26cm',mat:'テフロン',icon:'⚪',col:'#88878022',count:28,ms:[30,100,300,500],titles:['テフロン初心者','テフロン使い','テフロン職人','テフロン王']},
+];
+
+// ASMR state
+var asmrS = {sound:'toku', total:60, remaining:60, running:false, timer:null};
+var ASMR_SOUNDS = {
+  toku:{name:'卵を溶く音', phases:['卵をボウルへ','箸で溶き始める','リズムよく混ぜる','完成！']},
+  ton:{name:'トントン音', phases:['フライパンを温める','トントンと叩く','振動でならす','完成！']},
+  sizzle:{name:'ジュワ〜音', phases:['バターを入れる','ジュワ〜と溶ける','卵液を注ぐ','完成！']},
+  fold:{name:'折り返し音', phases:['ヘラを準備','端から折り返す','丁寧に包む','完成！']},
+};
+
+function panTitle(pan){ var t='修行中'; for(var i=0;i<pan.ms.length;i++){if(pan.count>=pan.ms[i])t=pan.titles[i];} return t; }
+function panNext(pan){ for(var i=0;i<pan.ms.length;i++){if(pan.count<pan.ms[i])return pan.ms[i];} return null; }
+function panProg(pan){ var p=0; for(var i=0;i<pan.ms.length;i++){if(pan.count<pan.ms[i])return Math.round((pan.count-p)/(pan.ms[i]-p)*100); p=pan.ms[i];} return 100; }
+
+function renderGallery(){
+  var filt = galleryData.filter(function(d){
+    if(galleryFilter==='all') return true;
+    if(galleryFilter==='fuwa') return d.faction==='fuwa';
+    if(galleryFilter==='maki') return d.faction==='maki';
+    if(galleryFilter==='perfect') return d.perfect;
+    return true;
+  });
+  var grid = document.getElementById('gallery-grid');
+  if(!grid) return;
+  grid.innerHTML = filt.map(function(d){
+    return '<div style="border-radius:10px;overflow:hidden;border:0.5px solid rgba(0,0,0,.08);cursor:pointer;background:#FAF7F0" data-gid="'+d.id+'">'
+      +'<div style="height:80px;background:'+d.c[1]+';display:flex;align-items:center;justify-content:center;position:relative">'
+        +'<svg width="72" height="56" viewBox="0 0 72 56"><rect x="0" y="0" width="72" height="14" fill="'+d.c[0]+'"/><rect x="0" y="14" width="72" height="18" fill="'+d.c[1]+'"/><rect x="0" y="32" width="72" height="16" fill="'+d.c[3]+'"/><rect x="0" y="48" width="72" height="8" fill="'+d.c[2]+'"/></svg>'
+        +(d.perfect?'<div style="position:absolute;top:5px;right:5px;background:#FFF3DC;color:#7A4A00;font-size:9px;font-weight:700;padding:2px 5px;border-radius:8px">★</div>':'')
+      +'</div>'
+      +'<div style="padding:7px 8px"><div style="font-size:11px;font-weight:500;color:#1C1810;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+d.name+'</div>'
+      +'<div style="font-size:10px;color:#9A8E7A;margin-top:1px">'+d.egg+'mm · '+d.date+'</div></div>'
+    +'</div>';
+  }).join('');
+  grid.querySelectorAll('[data-gid]').forEach(function(el){
+    el.addEventListener('click', function(){
+      showGalleryDetail(parseInt(el.dataset.gid));
+    });
+  });
+}
+
+function showGalleryDetail(id){
+  var d = galleryData.find(function(x){return x.id===id;});
+  if(!d) return;
+  var box = document.getElementById('gallery-detail-box');
+  document.getElementById('gd-title').textContent = d.name + (d.perfect?' ★':'');
+  document.getElementById('gd-cross').innerHTML =
+    '<svg width="100%" height="72" viewBox="0 0 300 72" preserveAspectRatio="none">'
+    +'<rect x="0" y="0" width="300" height="18" fill="'+d.c[0]+'"/>'
+    +'<text x="6" y="13" font-size="9" fill="#7A4A00" font-family="sans-serif">卵層 '+d.egg+'mm</text>'
+    +'<rect x="0" y="18" width="300" height="28" fill="'+d.c[3]+'"/>'
+    +'<text x="6" y="35" font-size="9" fill="#FFF3DC" font-family="sans-serif">'+d.rice+' ライス</text>'
+    +'<rect x="0" y="46" width="300" height="14" fill="'+d.c[2]+'"/>'
+    +'<text x="6" y="57" font-size="9" fill="#5A3A00" font-family="sans-serif">ソース: '+d.sauce+'</text>'
+    +'<rect x="0" y="60" width="300" height="12" fill="'+d.c[1]+'" opacity=".7"/>'
+    +'</svg>';
+  document.getElementById('gd-stats').innerHTML =
+    '<div style="background:#F4F0E8;border-radius:8px;padding:.625rem;text-align:center"><div style="font-size:9px;color:#9A8E7A;margin-bottom:3px">卵の厚み</div><div style="font-family:serif;font-size:17px;font-style:italic;color:#C9A84C">'+d.egg+'mm</div></div>'
+    +'<div style="background:#F4F0E8;border-radius:8px;padding:.625rem;text-align:center"><div style="font-size:9px;color:#9A8E7A;margin-bottom:3px">ライス</div><div style="font-size:12px;font-weight:500;color:#1C1810">'+d.rice+'</div></div>'
+    +'<div style="background:#F4F0E8;border-radius:8px;padding:.625rem;text-align:center"><div style="font-size:9px;color:#9A8E7A;margin-bottom:3px">流派</div><div style="font-size:12px;font-weight:500;color:#1C1810">'+(d.faction==='fuwa'?'ふわとろ':'巻き')+'</div></div>';
+  box.style.display = 'block';
+  box.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+function renderPans(){
+  var list = document.getElementById('pan-list');
+  if(!list) return;
+  list.innerHTML = panData.map(function(pan){
+    var t=panTitle(pan), nxt=panNext(pan), pr=panProg(pan);
+    return '<div style="background:#FAF7F0;border:0.5px solid rgba(0,0,0,.08);border-radius:12px;padding:1rem;cursor:pointer;transition:all .2s" data-pan="'+pan.id+'">'
+      +'<div style="display:flex;align-items:center;gap:10px">'
+        +'<div style="width:44px;height:44px;border-radius:10px;background:'+pan.col+';border:1px solid rgba(0,0,0,.08);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0">'+pan.icon+'</div>'
+        +'<div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:500;color:#1C1810">'+pan.name+'</div><div style="font-size:10px;color:#9A8E7A">'+pan.mat+'</div></div>'
+        +'<div style="text-align:right"><div style="font-family:serif;font-size:22px;font-style:italic;color:#C9A84C" id="pan-cnt-'+pan.id+'">'+pan.count.toLocaleString()+'</div><div style="font-size:9px;color:#9A8E7A">枚焼いた</div></div>'
+      +'</div>'
+      +'<div style="margin-top:.75rem">'
+        +'<div style="display:flex;justify-content:space-between;font-size:9px;color:#9A8E7A;margin-bottom:4px">'
+          +'<span id="pan-tlbl-'+pan.id+'">称号：'+t+'</span>'
+          +'<span id="pan-nxt-'+pan.id+'">'+(nxt?'次まで '+(nxt-pan.count)+'枚':'最高位！')+'</span>'
+        +'</div>'
+        +'<div style="height:5px;background:#F4F0E8;border-radius:3px;overflow:hidden">'
+          +'<div id="pan-bar-'+pan.id+'" style="height:100%;border-radius:3px;background:#C9A84C;width:'+pr+'%;transition:width .5s ease"></div>'
+        +'</div>'
+        +'<div style="display:inline-flex;align-items:center;gap:5px;margin-top:.625rem;padding:4px 10px;border:0.5px solid #C9A84C;border-radius:20px;background:#F9F4E8;font-size:10px;color:#8B6914;font-weight:500" id="pan-badge-'+pan.id+'">&#9819; '+t+'</div>'
+      +'</div>'
+    +'</div>';
+  }).join('');
+  list.querySelectorAll('[data-pan]').forEach(function(el){
+    el.addEventListener('click', function(){
+      var id=parseInt(el.dataset.pan);
+      var pan=panData.find(function(p){return p.id===id;});
+      pan.count++;
+      var t=panTitle(pan), nxt=panNext(pan), pr=panProg(pan);
+      document.getElementById('pan-cnt-'+id).textContent=pan.count.toLocaleString();
+      document.getElementById('pan-tlbl-'+id).textContent='称号：'+t;
+      document.getElementById('pan-nxt-'+id).textContent=nxt?'次まで '+(nxt-pan.count)+'枚':'最高位！';
+      document.getElementById('pan-bar-'+id).style.width=pr+'%';
+      document.getElementById('pan-badge-'+id).textContent='♙ '+t;
+    });
+  });
+}
+
+function asmrBuildWave(){
+  var w=document.getElementById('asmr-wave');
+  if(!w) return;
+  w.innerHTML='';
+  for(var i=0;i<20;i++){
+    var b=document.createElement('div');
+    b.style.cssText='width:3px;background:#C9A84C;border-radius:2px;height:4px;opacity:.35;transition:height .1s';
+    w.appendChild(b);
+  }
+}
+function asmrAnimWave(){
+  if(!asmrS.running) return;
+  var bars=document.querySelectorAll('#asmr-wave div');
+  bars.forEach(function(b){
+    b.style.height=(Math.random()*24+4)+'px';
+    b.style.opacity=(Math.random()*0.4+0.4).toFixed(2);
+  });
+  if(asmrS.running) setTimeout(asmrAnimWave,130);
+}
+function asmrGetPhase(){
+  var s=ASMR_SOUNDS[asmrS.sound];
+  var pct=1-asmrS.remaining/asmrS.total;
+  return s.phases[Math.min(Math.floor(pct*3.99),3)];
+}
+function asmrUpdateDisplay(){
+  var m=Math.floor(asmrS.remaining/60), s=asmrS.remaining%60;
+  var mm=document.getElementById('asmr-mm'), ss=document.getElementById('asmr-ss');
+  var pct=document.getElementById('asmr-pct'), arc=document.getElementById('asmr-arc');
+  var ph=document.getElementById('asmr-phase');
+  if(mm) mm.textContent=String(m).padStart(2,'0');
+  if(ss) ss.textContent=String(s).padStart(2,'0');
+  var p=Math.round(asmrS.remaining/asmrS.total*100);
+  if(pct) pct.textContent=p+'%';
+  if(arc) arc.setAttribute('stroke-dashoffset', 289*(1-asmrS.remaining/asmrS.total));
+  if(ph) ph.textContent=ASMR_SOUNDS[asmrS.sound].name+' — '+asmrGetPhase();
+}
+function asmrStart(){
+  if(asmrS.remaining<=0) return;
+  asmrS.running=true;
+  var btn=document.getElementById('asmr-start');
+  if(btn) btn.textContent='一時停止';
+  asmrAnimWave();
+  asmrS.timer=setInterval(function(){
+    asmrS.remaining--;
+    asmrUpdateDisplay();
+    if(asmrS.remaining<=0){
+      clearInterval(asmrS.timer); asmrS.running=false;
+      var btn=document.getElementById('asmr-start');
+      if(btn) btn.textContent='スタート';
+      var bars=document.querySelectorAll('#asmr-wave div');
+      bars.forEach(function(b){b.style.height='4px';b.style.opacity='.3';});
+      var done=document.getElementById('asmr-done');
+      if(done){done.textContent='★ タイマー終了！今日のオムライスはどうでしたか？';done.style.display='block';}
+      var ph=document.getElementById('asmr-phase');
+      if(ph) ph.textContent='完成！お疲れ様でした ★';
+    }
+  },1000);
+}
+function asmrPause(){
+  asmrS.running=false;
+  clearInterval(asmrS.timer);
+  var btn=document.getElementById('asmr-start');
+  if(btn) btn.textContent='スタート';
+  var bars=document.querySelectorAll('#asmr-wave div');
+  bars.forEach(function(b){b.style.height='4px';});
+}
+
+function initExtra(){
+  // Sub-tabs
+  document.querySelectorAll('.extra-tab').forEach(function(tab){
+    tab.addEventListener('click', function(){
+      document.querySelectorAll('.extra-tab').forEach(function(t){
+        t.style.background=''; t.style.color='#9A8E7A'; t.style.boxShadow='';
+      });
+      tab.style.background='#FAF7F0'; tab.style.color='#1C1810';
+      tab.style.boxShadow='0 1px 3px rgba(0,0,0,.08)';
+      document.querySelectorAll('.extra-panel').forEach(function(p){p.style.display='none';});
+      document.getElementById('ep-'+tab.dataset.etab).style.display='block';
+    });
+  });
+  // Activate first tab style
+  var firstTab = document.querySelector('.extra-tab');
+  if(firstTab){ firstTab.style.background='#FAF7F0'; firstTab.style.color='#1C1810'; firstTab.style.boxShadow='0 1px 3px rgba(0,0,0,.08)'; }
+
+  // Gallery
+  renderGallery();
+  document.getElementById('gallery-upload-btn').addEventListener('click', function(){
+    var cols=[['#FAE890','#F5D060','#ECC040','#D4A020'],['#F7D96A','#E8A020','#D4923E','#C8883A']];
+    var factions=['fuwa','maki'];
+    var fc=factions[Math.floor(Math.random()*2)];
+    galleryData.unshift({
+      id:Date.now(),name:'新作断面 '+Math.floor(Math.random()*100),
+      date:'2025-04-01',faction:fc,
+      egg:Math.floor(Math.random()*6)+5,
+      rice:['ふんわり','もっちり','バター炒め'][Math.floor(Math.random()*3)],
+      sauce:['ケチャップ','デミグラス','和風あん'][Math.floor(Math.random()*3)],
+      perfect:Math.random()>.6,
+      c:cols[Math.floor(Math.random()*2)]
+    });
+    renderGallery();
+  });
+  document.getElementById('gd-close').addEventListener('click', function(){
+    document.getElementById('gallery-detail-box').style.display='none';
+  });
+  document.querySelectorAll('.gf-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      document.querySelectorAll('.gf-btn').forEach(function(b){
+        b.style.borderColor='rgba(0,0,0,.15)';
+        b.style.background='#FAF7F0'; b.style.color='#9A8E7A'; b.style.fontWeight='400';
+      });
+      btn.style.borderColor='#C9A84C'; btn.style.background='#F9F4E8';
+      btn.style.color='#8B6914'; btn.style.fontWeight='500';
+      galleryFilter=btn.dataset.gf; renderGallery();
+    });
+  });
+
+  // Pan
+  renderPans();
+  document.getElementById('add-pan-btn').addEventListener('click', function(){
+    var names=['窒化鉄 26cm','ステンレス 22cm','南部鉄器 24cm'];
+    var mats=['窒化鉄','ステンレス','南部鉄器'];
+    var icons=['🫕','⚫','🟤'];
+    var i=panData.length%3;
+    panData.push({id:Date.now(),name:names[i],mat:mats[i],icon:icons[i],col:'#88878022',count:0,ms:[30,100,300,500],titles:['入門','使い手','達人','神']});
+    renderPans();
+  });
+
+  // ASMR
+  asmrBuildWave();
+  asmrUpdateDisplay();
+  document.querySelectorAll('.asmr-sc').forEach(function(card){
+    card.addEventListener('click', function(){
+      document.querySelectorAll('.asmr-sc').forEach(function(c){
+        c.style.borderColor='rgba(0,0,0,.08)'; c.style.background='#FAF7F0';
+      });
+      card.style.borderColor='#C9A84C'; card.style.background='#F9F4E8';
+      asmrS.sound=card.dataset.sound; asmrPause();
+      asmrS.remaining=asmrS.total; asmrUpdateDisplay();
+      var done=document.getElementById('asmr-done'); if(done) done.style.display='none';
+    });
+  });
+  document.querySelectorAll('.asmr-preset').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      asmrPause(); asmrS.total=parseInt(btn.dataset.sec); asmrS.remaining=asmrS.total; asmrUpdateDisplay();
+      var done=document.getElementById('asmr-done'); if(done) done.style.display='none';
+    });
+  });
+  document.getElementById('asmr-start').addEventListener('click', function(){
+    if(asmrS.running) asmrPause(); else asmrStart();
+  });
+  document.getElementById('asmr-reset').addEventListener('click', function(){
+    asmrPause(); asmrS.remaining=asmrS.total; asmrUpdateDisplay();
+    var done=document.getElementById('asmr-done'); if(done) done.style.display='none';
+  });
+
+  extraInited = true;
+}
+
+
+// ── EVENT DELEGATION ──
+(function(){
+
+document.addEventListener('click', function(e){
+  var el = e.target;
+  var action = el.getAttribute('data-action');
+  if(!action) {
+    var p = el.closest('[data-action]');
+    if(p) { el = p; action = p.getAttribute('data-action'); }
+  }
+  if(!action) return;
+
+  var val = el.getAttribute('data-val') || '';
+
+  switch(action){
+    case 'goOb':
+      show('s-ob');
+      break;
+
+    case 'demoLogin':
+      if(!U.name){ U={name:'田中',gender:'男性',country:'日本',faction:'fuwa'}; save(); }
+      buildDash(); show('s-dash');
+      break;
+
+    case 'selG':
+      document.querySelectorAll('.gbtn').forEach(function(b){b.classList.remove('sel');});
+      el.classList.add('sel');
+      U.gender = el.textContent;
+      break;
+
+    case 'ob2':
+      var nm = document.getElementById('nm').value.trim();
+      if(!nm){ document.getElementById('nm').focus(); return; }
+      U.name = nm;
+      U.country = document.getElementById('cn').value;
+      save();
+      document.getElementById('ob1').style.display='none';
+      document.getElementById('ob2').style.display='block';
+      break;
+
+    case 'selF':
+      U.faction = val; save();
+      document.querySelectorAll('.fc').forEach(function(c){c.classList.remove('sel');});
+      document.getElementById(val==='fuwa'?'cf':'cm').classList.add('sel');
+      document.getElementById('b2').disabled = false;
+      break;
+
+    case 'ob1b':
+      document.getElementById('ob2').style.display='none';
+      document.getElementById('ob1').style.display='block';
+      break;
+
+    case 'ob3':
+      if(!U.faction) return;
+      document.getElementById('ob2').style.display='none';
+      document.getElementById('ob3').style.display='block';
+      var iF = U.faction==='fuwa';
+      document.getElementById('wtitle').textContent = iF ? (U.name+'さん、ふわとろの道へ。') : (U.name+'さん、巻きの道へ。');
+      document.getElementById('wbody').textContent = iF
+        ? '半熟の黄金を追い求める者よ、ここはあなたの聖地です。ナイフを入れる瞬間の歓喜を、ともに探求しましょう。'
+        : '伝統の包み技術に宿る美を追う者よ、ここはあなたの道場です。完璧な一巻きへの道を、ともに歩みましょう。';
+      document.getElementById('wbadge').textContent = iF ? '♛ ふわとろ派 認定' : '♛ 巻き派 認定';
+      break;
+
+    case 'startApp':
+      buildDash(); show('s-dash');
+      break;
+
+    case 'nav':
+      if(val) nav(val);
+      break;
+
+    case 'buyTix':
+      var n = parseInt(el.getAttribute('data-n')||'1');
+      tickets += n; save();
+      document.getElementById('dh-tix').textContent = tickets;
+      updateReqUI();
+      toast('チケット '+n+' 枚を購入しました！');
+      break;
+
+    case 'selRT':
+      reqType = val;
+      document.getElementById('rt-recipe').classList.toggle('sel', val==='recipe');
+      document.getElementById('rt-omu').classList.toggle('sel', val==='omu');
+      updateReqUI();
+      break;
+
+    case 'submitReq':
+      submitReq();
+      break;
+
+    case 'selH':
+      document.querySelectorAll('.hb').forEach(function(b){b.classList.remove('sel');});
+      el.classList.add('sel');
+      break;
+
+    case 'saveLog':
+      logCnt++; save();
+      document.getElementById('sc').textContent = logCnt;
+      toast('ログを保存しました');
+      setTimeout(function(){nav('dash');}, 1200);
+      break;
+
+    case 'setStar':
+      var sv = parseInt(val);
+      document.querySelectorAll('.star').forEach(function(s,i){s.classList.toggle('lit', i<sv);});
+      break;
+
+    case 'openDetail':
+      var recIdx = parseInt(el.getAttribute('data-ridx') || '0');
+      var recImg2 = el.getAttribute('data-rimg') || '';
+      var isPrem2 = el.getAttribute('data-premium') === '1';
+      var iF2 = U.faction === 'fuwa';
+      var recList2 = iF2 ? [
+        {n:'トリュフ香る究極のふわとろ', m:'卵3個・バター・トリュフオイル', faction:'fuwa', diff:'プロ'},
+        {n:'フランス式ブール・ブランソース', m:'卵3個・発酵バター', faction:'fuwa', diff:'上級'},
+        {n:'王道！黄金ふわとろオムライス', m:'卵2個・バター', faction:'fuwa', diff:'初級'}
+      ] : [
+        {n:'資生堂パーラー直伝の巻き技法', m:'卵2個・流の薄焼き', faction:'maki', diff:'プロ'},
+        {n:'プロの「チキンライス包み」完全版', m:'卵2個・時間をかけた薄焼き', faction:'maki', diff:'上級'},
+        {n:'初めての美しい巻きオムライス', m:'卵2個・ケチャップライス', faction:'maki', diff:'初級'}
+      ];
+      var recData2 = recList2[Math.min(recIdx, recList2.length - 1)];
+      openRecipeDetail(recData2, recImg2, isPrem2, !isPrem2);
+      break;
+
+    case 'closeRecipeDetail':
+      document.getElementById('recipe-detail-modal').style.display='none';
+      break;
+
+    case 'unlockFromDetail':
+      if(tickets<1){ toast('チケットが不足しています'); return; }
+      tickets--; save();
+      document.getElementById('dh-tix').textContent = tickets;
+      document.getElementById('rdm-unlock-btn').style.display='none';
+      document.getElementById('rdm-unlocked-msg').style.display='block';
+      toast('レシピを解錠しました！（残り '+tickets+' 枚）');
+      break;
+
+    case 'diagnose':
+      if(diagnosed) return; diagnosed = true;
+      var iF2 = U.faction==='fuwa';
+      var dx = iF2 ? [
+        '今日の卵は「超コク型」。濃厚な黄身が溢れ出す運命の一日。',
+        '今日の卵は「軽やかふわ型」。エアリーな食感が際立つ絶好の日。',
+        '今日の卵は「黄金バランス型」。半熟加減が最高潮に達する好機！',
+      ] : [
+        '今日の卵は「しなやか薄焼き型」。美しい包みが決まる予感。',
+        '今日の卵は「職人気質型」。技術が際立つ、鍛錬の一日。',
+        '今日の卵は「伝統美型」。古典的な巻きの真髄を体現できる日！',
+      ];
+      var dres = document.getElementById('dres');
+      if(dres) dres.textContent = dx[Math.floor(Math.random()*dx.length)];
+      break;
+
+    case 'unlockRec':
+      if(tickets<1){ toast('チケットが不足しています'); return; }
+      tickets--; save();
+      document.getElementById('dh-tix').textContent = tickets;
+      toast('レシピを解錠しました！（残り '+tickets+' 枚）');
+      break;
+  }
+});
+
+document.addEventListener('input', function(e){
+  if(e.target.id==='vo-range') {
+    var vl=['サラサラ系','やや軽め','バランス型','とろり系','ドロ濃厚！'];
+    var vo=document.getElementById('vo');
+    if(vo) vo.textContent=vl[parseInt(e.target.value)-1];
+  }
+});
+
+document.addEventListener('keydown', function(e){
+  if(e.key==='Enter' && (e.target.id==='nm')){
+    var btn = document.querySelector('[data-action="ob2"]');
+    if(btn) btn.click();
+  }
+});
+
+})();
+
+
+// ── PWA INSTALL BUTTON WIRING ──
+(function(){
+  var btnInstall = document.getElementById('btn-install');
+  var btnDismiss = document.getElementById('btn-install-dismiss');
+  var btnUpdate  = document.getElementById('btn-update');
+  if(btnInstall) btnInstall.addEventListener('click', function(){ window.__ormInstall && window.__ormInstall(); });
+  if(btnDismiss) btnDismiss.addEventListener('click', function(){ window.__ormDismissInstall && window.__ormDismissInstall(); });
+  if(btnUpdate)  btnUpdate.addEventListener('click',  function(){ window.__ormUpdate && window.__ormUpdate(); });
+})();
+
+// Handle shortcut actions from manifest shortcuts
+(function(){
+  var params = new URLSearchParams(window.location.search);
+  var action = params.get('action');
+  if(!action) return;
+  setTimeout(function(){
+    var map = {log:'s-log', gallery:'s-extra', asmr:'s-extra'};
+    if(map[action] && window.nav){
+      var navMap = {log:'log', gallery:'extra', asmr:'extra'};
+      nav(navMap[action]);
+    }
+  }, 800);
+})();
+
+// ── INIT ──
+(function(){
+
+var deferredInstall = null;
+var swUpdated = false;
+
+function initPWA(){
+  if(!('serviceWorker' in navigator)) return;
+
+  // SW is only available on the real deployment (HTTPS + same origin).
+  // Skip silently on preview/localhost/iframe environments.
+  var loc = window.location;
+  var isPreview = loc.hostname.indexOf('claudeusercontent') !== -1
+    || loc.hostname.indexOf('localhost') !== -1
+    || loc.hostname === '127.0.0.1'
+    || loc.protocol === 'file:';
+  if(isPreview) return;
+
+  navigator.serviceWorker.register('/sw.js', {scope: '/'}).then(function(reg){
+    reg.addEventListener('updatefound', function(){
+      var nw = reg.installing;
+      if(!nw) return;
+      nw.addEventListener('statechange', function(){
+        if(nw.state === 'installed' && navigator.serviceWorker.controller){
+          swUpdated = true;
+          showUpdateBanner();
+        }
+      });
+    });
+  }).catch(function(err){
+    // Silent fail — SW is a progressive enhancement, not required
+    if(window.location.hostname !== 'localhost') {
+      console.warn('[ORM] SW registration failed:', err.message || err);
+    }
+  });
+
+  navigator.serviceWorker.addEventListener('controllerchange', function(){
+    if(swUpdated) window.location.reload();
+  });
+}
+
+window.addEventListener('beforeinstallprompt', function(e){
+  e.preventDefault();
+  deferredInstall = e;
+  setTimeout(showInstallBanner, 3000);
+});
+
+window.addEventListener('appinstalled', function(){
+  hideInstallBanner();
+  deferredInstall = null;
+  try { localStorage.setItem('orm_installed', '1'); } catch(ex){}
+});
+
+function showInstallBanner(){
+  if(localStorage.getItem('orm_installed')) return;
+  if(localStorage.getItem('orm_install_dismissed')) return;
+  var b = document.getElementById('install-banner');
+  if(b) b.style.transform = 'translateY(0)';
+}
+function hideInstallBanner(){
+  var b = document.getElementById('install-banner');
+  if(b) b.style.transform = 'translateY(100%)';
+}
+function showUpdateBanner(){
+  var b = document.getElementById('update-banner');
+  if(b) b.style.display = 'flex';
+}
+
+window.__ormInstall = function(){
+  if(!deferredInstall) return;
+  deferredInstall.prompt();
+  deferredInstall.userChoice.then(function(r){
+    if(r.outcome === 'accepted'){
+      hideInstallBanner();
+      try { localStorage.setItem('orm_installed', '1'); } catch(ex){}
+    }
+    deferredInstall = null;
+  });
+};
+window.__ormDismissInstall = function(){
+  hideInstallBanner();
+  try { localStorage.setItem('orm_install_dismissed', '1'); } catch(ex){}
+};
+window.__ormUpdate = function(){
+  navigator.serviceWorker.getRegistration().then(function(reg){
+    if(reg && reg.waiting) reg.waiting.postMessage('SKIP_WAITING');
+  });
+};
+
+initPWA();
+
+})();
+
+if (U.name) {
+  buildDash();
+  show('s-dash');
+}
+</script>
+</body>
+</html>

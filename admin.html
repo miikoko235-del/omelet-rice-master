@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>ORM Admin</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --gold:#C9A84C;--gold2:#E8C97A;--gold3:#8B6914;--gold-bg:#F9F4E8;
+  --dark:#0E0C08;
+  --bg:#F4F1EB;--surface:#FDFAF5;--white:#fff;
+  --border:rgba(0,0,0,.09);--border2:rgba(201,168,76,.3);
+  --tx:#1C1810;--txs:#888;--txm:#555;
+  --red:#C8403A;--red-bg:#FFF0EF;
+  --green:#2D7A3A;--green-bg:#EAF3DE;
+  --blue:#185FA5;--blue-bg:#E6F1FB;
+  --nav-w:200px
+}
+html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:var(--tx);background:var(--bg);overflow:hidden}
+
+/* ─── LOGIN ─── */
+#login-screen{position:fixed;inset:0;background:var(--dark);display:flex;align-items:center;justify-content:center;z-index:9999}
+.lb{width:320px;background:var(--surface);border:.5px solid var(--border2);border-radius:6px;padding:2.25rem 1.75rem;text-align:center}
+.lb-logo{font-size:11px;color:var(--gold);letter-spacing:.18em;margin-bottom:.4rem}
+.lb-title{font-size:22px;font-weight:600;color:#1C1810;margin-bottom:.2rem}
+.lb-sub{font-size:9px;color:var(--txs);letter-spacing:.16em;margin-bottom:1.75rem}
+.lb-div{height:.5px;background:var(--border2);margin-bottom:1.75rem}
+.lb-field{margin-bottom:.875rem;text-align:left}
+.lb-field label{display:block;font-size:10px;color:var(--txs);letter-spacing:.08em;margin-bottom:4px}
+.lb-field input{width:100%;padding:10px 12px;border:.5px solid var(--border);border-radius:3px;background:var(--bg);color:var(--tx);font-size:14px;outline:none;font-family:inherit}
+.lb-field input:focus{border-color:var(--gold)}
+.lb-btn{width:100%;padding:12px;background:var(--gold);color:var(--dark);border:none;border-radius:3px;font-size:13px;font-weight:700;cursor:pointer;letter-spacing:.08em;margin-top:.25rem}
+.lb-btn:hover{background:var(--gold2)}
+.lb-err{font-size:11px;color:var(--red);margin-top:.625rem;display:none}
+.lb-hint{font-size:10px;color:var(--txs);margin-top:.875rem}
+
+/* ─── APP SHELL ─── */
+#app{display:none;height:100vh;flex-direction:column}
+
+/* TOPBAR */
+.topbar{height:50px;background:var(--dark);display:flex;align-items:center;padding:0 1rem;gap:.875rem;flex-shrink:0;border-bottom:.5px solid rgba(201,168,76,.18);z-index:100}
+.topbar-brand{font-size:14px;font-weight:600;color:var(--gold);letter-spacing:.05em;white-space:nowrap}
+.topbar-sub{font-size:8px;color:rgba(201,168,76,.4);letter-spacing:.14em;margin-left:-3px}
+.topbar-spacer{flex:1}
+.topbar-badge{font-size:10px;color:var(--gold);padding:3px 9px;border:.5px solid rgba(201,168,76,.28);border-radius:2px}
+.topbar-logout{padding:5px 11px;border:.5px solid rgba(201,168,76,.22);border-radius:2px;font-size:10px;color:rgba(201,168,76,.55);cursor:pointer;background:transparent;font-family:inherit;transition:all .2s}
+.topbar-logout:hover{border-color:var(--gold);color:var(--gold)}
+
+/* LAYOUT */
+.layout{display:flex;flex:1;overflow:hidden;min-height:0}
+
+/* ─── SIDEBAR ─── */
+.sidebar{
+  width:var(--nav-w);
+  background:var(--surface);
+  border-right:.5px solid var(--border);
+  display:flex;
+  flex-direction:column;
+  overflow-y:auto;
+  flex-shrink:0;
+  min-height:0
+}
+.sb-section{padding:.6rem .75rem .15rem;font-size:8px;color:var(--txs);letter-spacing:.18em;font-weight:700}
+.sb-btn{
+  display:flex;align-items:center;gap:8px;
+  padding:.5rem .75rem;margin:1px .375rem;
+  border-radius:3px;cursor:pointer;
+  font-size:12px;color:var(--txm);
+  transition:background .12s,color .12s;
+  border:none;background:none;width:calc(100% - .75rem);text-align:left;font-family:inherit;
+  pointer-events:auto
+}
+.sb-btn:hover{background:var(--gold-bg);color:var(--gold3)}
+.sb-btn.active{background:var(--gold-bg);color:var(--gold3);font-weight:500}
+.sb-icon{font-size:14px;width:18px;text-align:center;flex-shrink:0}
+.sb-badge{margin-left:auto;background:var(--red);color:#fff;font-size:8px;font-weight:700;padding:1px 5px;border-radius:10px;min-width:16px;text-align:center}
+.sb-divider{height:.5px;background:var(--border);margin:.375rem .75rem}
+.sb-footer{margin-top:auto;padding:.625rem .75rem;border-top:.5px solid var(--border);font-size:9px;color:var(--txs)}
+
+/* ─── CONTENT ─── */
+.content{flex:1;overflow-y:auto;padding:1.375rem;min-width:0}
+.page{display:none}
+.page.active{display:block;animation:fadeup .2s ease}
+@keyframes fadeup{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.page-title{font-size:20px;font-weight:600;color:var(--tx);margin-bottom:1.125rem;display:flex;align-items:baseline;gap:10px}
+.page-title small{font-size:10px;color:var(--txs);font-weight:400;letter-spacing:.1em}
+
+/* KPI GRID */
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1.125rem}
+.kpi{background:var(--white);border:.5px solid var(--border);border-radius:4px;padding:.875rem 1rem;border-top:2px solid transparent}
+.kpi.gold{border-top-color:var(--gold)}.kpi.green{border-top-color:var(--green)}.kpi.blue{border-top-color:var(--blue)}.kpi.red{border-top-color:var(--red)}
+.kpi-label{font-size:9px;color:var(--txs);letter-spacing:.09em;margin-bottom:.375rem}
+.kpi-value{font-size:26px;font-weight:700;line-height:1;margin-bottom:.2rem}
+.kpi.gold .kpi-value{color:var(--gold)}.kpi.green .kpi-value{color:var(--green)}.kpi.blue .kpi-value{color:var(--blue)}.kpi.red .kpi-value{color:var(--red)}
+.kpi-note{font-size:9px;color:var(--txs)}.kpi-note.up{color:var(--green)}.kpi-note.dn{color:var(--red)}
+
+/* CARD */
+.card{background:var(--white);border:.5px solid var(--border);border-radius:4px;margin-bottom:1.125rem;overflow:hidden}
+.card-header{display:flex;align-items:center;justify-content:space-between;padding:.7rem 1rem;border-bottom:.5px solid var(--border)}
+.card-title{font-size:13px;font-weight:600;color:var(--tx)}
+.card-body{padding:1rem}
+
+/* TABLE */
+.tbl{width:100%;border-collapse:collapse;font-size:12px}
+.tbl th{padding:.4rem .8rem;text-align:left;font-size:8px;letter-spacing:.09em;color:var(--txs);font-weight:700;border-bottom:.5px solid var(--border);background:var(--bg);white-space:nowrap}
+.tbl td{padding:.6rem .8rem;border-bottom:.5px solid var(--border);color:var(--tx);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover td{background:var(--gold-bg)}
+
+/* BADGES */
+.bdg{display:inline-flex;align-items:center;padding:2px 7px;border-radius:2px;font-size:9px;font-weight:700;white-space:nowrap}
+.bdg-gold{background:var(--gold-bg);color:var(--gold3);border:.5px solid var(--border2)}
+.bdg-red{background:var(--red-bg);color:var(--red)}
+.bdg-green{background:var(--green-bg);color:var(--green)}
+.bdg-blue{background:var(--blue-bg);color:var(--blue)}
+.bdg-gray{background:var(--bg);color:var(--txs);border:.5px solid var(--border)}
+
+/* BUTTONS */
+.btn{padding:5px 11px;border-radius:3px;font-size:11px;font-weight:500;cursor:pointer;border:none;font-family:inherit;transition:all .15s;letter-spacing:.03em}
+.btn-sm{padding:3px 8px;font-size:10px}
+.btn-gold{background:var(--gold);color:var(--dark)}.btn-gold:hover{background:var(--gold2)}
+.btn-outline{background:transparent;border:.5px solid var(--border);color:var(--txm)}.btn-outline:hover{border-color:var(--gold);color:var(--gold3)}
+.btn-danger{background:var(--red-bg);color:var(--red);border:.5px solid rgba(200,64,58,.2)}.btn-danger:hover{background:var(--red);color:#fff}
+.btn-success{background:var(--green-bg);color:var(--green)}.btn-success:hover{background:var(--green);color:#fff}
+.btn-group{display:flex;gap:4px;align-items:center}
+
+/* FILTER BAR */
+.fbar{display:flex;align-items:center;gap:7px;margin-bottom:.875rem;flex-wrap:wrap}
+.fbar-input{padding:6px 10px;border:.5px solid var(--border);border-radius:3px;background:var(--bg);color:var(--tx);font-size:12px;font-family:inherit;outline:none;width:190px}
+.fbar-input:focus{border-color:var(--gold)}
+.fbar-select{padding:6px 9px;border:.5px solid var(--border);border-radius:3px;background:var(--bg);color:var(--tx);font-size:11px;font-family:inherit;outline:none;cursor:pointer}
+.fbar-right{margin-left:auto}
+
+/* CHARTS */
+.bar-row{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.bar-lbl{font-size:11px;color:var(--txm);width:88px;flex-shrink:0;text-align:right}
+.bar-track{flex:1;height:6px;background:var(--bg);border-radius:2px;overflow:hidden}
+.bar-fill{height:100%;border-radius:2px}
+.bar-val{font-size:10px;color:var(--txs);width:44px;flex-shrink:0}
+.donut-wrap{display:flex;align-items:center;gap:1.25rem}
+.legend{display:flex;flex-direction:column;gap:7px}
+.legend-row{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--txm)}
+.legend-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+
+/* FORM */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:.875rem}
+.form-full{grid-column:1/-1}
+.form-field{display:flex;flex-direction:column;gap:4px}
+.form-field label{font-size:9px;color:var(--txs);letter-spacing:.09em;font-weight:500}
+.form-field input,.form-field select,.form-field textarea{padding:8px 10px;border:.5px solid var(--border);border-radius:3px;background:var(--bg);color:var(--tx);font-size:12px;font-family:inherit;outline:none;transition:border-color .2s}
+.form-field input:focus,.form-field select:focus,.form-field textarea:focus{border-color:var(--gold)}
+.form-field textarea{resize:vertical;height:80px}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(14,12,8,.52);z-index:500;align-items:center;justify-content:center;padding:1rem}
+.modal-overlay.show{display:flex}
+.modal-box{background:var(--white);border:.5px solid var(--border2);border-radius:4px;width:100%;max-width:520px;max-height:88vh;display:flex;flex-direction:column}
+.modal-box.wide{max-width:600px}
+.modal-head{display:flex;align-items:center;justify-content:space-between;padding:.875rem 1.125rem;border-bottom:.5px solid var(--border);background:var(--surface);flex-shrink:0}
+.modal-title{font-size:15px;font-weight:600;color:var(--tx)}
+.modal-x{background:none;border:none;font-size:18px;cursor:pointer;color:var(--txs);line-height:1;padding:0}
+.modal-body{padding:1.125rem;overflow-y:auto;flex:1}
+.modal-foot{display:flex;gap:7px;justify-content:flex-end;padding:.875rem 1.125rem;border-top:.5px solid var(--border);background:var(--bg);flex-shrink:0}
+
+/* STATUS SELECT */
+.status-sel{padding:3px 7px;border-radius:2px;font-size:10px;font-weight:700;border:none;cursor:pointer;font-family:inherit;outline:none}
+
+/* IMAGE UPLOAD */
+.img-upload-area{border:1.5px dashed rgba(201,168,76,.4);border-radius:4px;padding:1.125rem;text-align:center;cursor:pointer;transition:all .2s;background:#F9F4E8;position:relative}
+.img-upload-area:hover{border-color:var(--gold);background:#F5EFD8}
+.img-upload-area input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.img-upload-icon{font-size:28px;margin-bottom:.375rem}
+.img-upload-text{font-size:12px;color:var(--txs)}
+.img-upload-hint{font-size:10px;color:var(--txs);opacity:.7;margin-top:3px}
+.img-preview-wrap{margin-top:.75rem;position:relative;display:inline-block}
+.img-preview{width:100%;max-height:200px;object-fit:cover;border-radius:3px;border:.5px solid var(--border);display:block}
+.img-preview-del{position:absolute;top:5px;right:5px;background:rgba(200,64,58,.9);color:#fff;border:none;border-radius:50%;width:22px;height:22px;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1}
+.img-thumb{width:48px;height:36px;object-fit:cover;border-radius:2px;border:.5px solid var(--border);display:inline-block;vertical-align:middle}
+.img-thumb-placeholder{width:48px;height:36px;background:var(--bg);border-radius:2px;border:.5px solid var(--border);display:inline-flex;align-items:center;justify-content:center;font-size:16px;vertical-align:middle}
+
+/* TOAST */
+#toast{position:fixed;bottom:18px;right:18px;background:var(--dark);color:var(--gold);padding:9px 14px;border:.5px solid var(--gold);border-radius:3px;font-size:11px;font-weight:500;opacity:0;transform:translateY(5px);transition:all .28s;pointer-events:none;z-index:1000}
+#toast.show{opacity:1;transform:translateY(0)}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="lb">
+    <div class="lb-logo">Admin Console</div>
+    <div class="lb-title">Omelet Rice Master</div>
+    <div class="lb-sub">MANAGEMENT DASHBOARD</div>
+    <div class="lb-div"></div>
+    <div class="lb-field"><label>管理者ID</label><input type="text" id="l-id" placeholder="admin" autocomplete="off" spellcheck="false"/></div>
+    <div class="lb-field"><label>パスワード</label><input type="password" id="l-pw" placeholder="admin1234" autocomplete="off"/></div>
+    <button class="lb-btn" id="btn-login">ログイン</button>
+    <div class="lb-err" id="l-err">IDまたはパスワードが違います</div>
+    <div class="lb-hint">ID: admin &nbsp;/&nbsp; PW: admin1234</div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div class="topbar">
+    <div><div class="topbar-brand">Omelet Rice Master</div><div class="topbar-sub">ADMIN CONSOLE</div></div>
+    <div class="topbar-spacer"></div>
+    <div class="topbar-badge">&#9819; 管理者</div>
+    <button class="topbar-logout" id="btn-logout">ログアウト</button>
+  </div>
+
+  <div class="layout">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sb-section">OVERVIEW</div>
+      <button class="sb-btn active" data-page="dashboard"><span class="sb-icon">&#128202;</span>ダッシュボード</button>
+
+      <div class="sb-divider"></div>
+      <div class="sb-section">CONTENT</div>
+      <button class="sb-btn" data-page="recipes"><span class="sb-icon">&#128214;</span>レシピ管理</button>
+      <button class="sb-btn" data-page="column"><span class="sb-icon">&#128243;</span>コラム管理</button>
+
+      <div class="sb-divider"></div>
+      <div class="sb-section">USERS</div>
+      <button class="sb-btn" data-page="users"><span class="sb-icon">&#128101;</span>ユーザー管理</button>
+      <button class="sb-btn" data-page="requests"><span class="sb-icon">&#9993;</span>リクエスト管理<span class="sb-badge" id="req-badge">4</span></button>
+
+      <div class="sb-divider"></div>
+      <div class="sb-section">COMMERCE</div>
+      <button class="sb-btn" data-page="tickets"><span class="sb-icon">&#127915;</span>チケット・売上</button>
+
+      <div class="sb-divider"></div>
+      <div class="sb-section">FEATURES</div>
+      <button class="sb-btn" data-page="gallery"><span class="sb-icon">&#128247;</span>ギャラリー</button>
+      <button class="sb-btn" data-page="panmaster"><span class="sb-icon">&#127859;</span>称号マスタ</button>
+      <button class="sb-btn" data-page="asmr"><span class="sb-icon">&#127925;</span>ASMRサウンド</button>
+
+      <div class="sb-divider"></div>
+      <div class="sb-section">SETTINGS</div>
+      <button class="sb-btn" data-page="settings"><span class="sb-icon">&#9881;</span>アプリ設定</button>
+
+      <div class="sb-footer">ORM Admin v1.0.0</div>
+    </aside>
+
+    <!-- CONTENT -->
+    <main class="content">
+
+      <!-- DASHBOARD -->
+      <div class="page active" id="p-dashboard">
+        <div class="page-title">Dashboard <small>概要</small></div>
+        <div class="kpi-row">
+          <div class="kpi gold"><div class="kpi-label">総ユーザー数</div><div class="kpi-value">1,284</div><div class="kpi-note up">&#8593; 先月比 +12%</div></div>
+          <div class="kpi green"><div class="kpi-label">今月の売上</div><div class="kpi-value">528K円</div><div class="kpi-note up">&#8593; 先月比 +8%</div></div>
+          <div class="kpi blue"><div class="kpi-label">未対応リクエスト</div><div class="kpi-value" id="dash-pending-count">4</div><div class="kpi-note dn">要対応</div></div>
+          <div class="kpi red"><div class="kpi-label">総レシピ数</div><div class="kpi-value">38</div><div class="kpi-note">うち限定 24本</div></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.125rem">
+          <div class="card">
+            <div class="card-header"><div class="card-title">流派分布</div></div>
+            <div class="card-body">
+              <div class="donut-wrap">
+                <svg width="88" height="88" viewBox="0 0 88 88">
+                  <circle cx="44" cy="44" r="32" fill="none" stroke="#F0EBE0" stroke-width="12"/>
+                  <circle cx="44" cy="44" r="32" fill="none" stroke="#C9A84C" stroke-width="12" stroke-dasharray="121 80" stroke-dashoffset="20"/>
+                  <circle cx="44" cy="44" r="32" fill="none" stroke="#C8403A" stroke-width="12" stroke-dasharray="80 121" stroke-dashoffset="-101"/>
+                  <text x="44" y="41" text-anchor="middle" font-size="12" font-weight="700" fill="#1C1810">59%</text>
+                  <text x="44" y="52" text-anchor="middle" font-size="7" fill="#888">ふわとろ</text>
+                </svg>
+                <div class="legend">
+                  <div class="legend-row"><div class="legend-dot" style="background:#C9A84C"></div>ふわとろ派 59%（758名）</div>
+                  <div class="legend-row"><div class="legend-dot" style="background:#C8403A"></div>巻き派 41%（526名）</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title">国別ユーザー</div></div>
+            <div class="card-body">
+              <div class="bar-row"><div class="bar-lbl">日本</div><div class="bar-track"><div class="bar-fill" style="width:78%;background:#C9A84C"></div></div><div class="bar-val">1,001</div></div>
+              <div class="bar-row"><div class="bar-lbl">米国</div><div class="bar-track"><div class="bar-fill" style="width:18%;background:#C9A84C;opacity:.7"></div></div><div class="bar-val">231</div></div>
+              <div class="bar-row"><div class="bar-lbl">フランス</div><div class="bar-track"><div class="bar-fill" style="width:11%;background:#C9A84C;opacity:.5"></div></div><div class="bar-val">141</div></div>
+              <div class="bar-row"><div class="bar-lbl">韓国</div><div class="bar-track"><div class="bar-fill" style="width:7%;background:#C9A84C;opacity:.4"></div></div><div class="bar-val">88</div></div>
+              <div class="bar-row"><div class="bar-lbl">その他</div><div class="bar-track"><div class="bar-fill" style="width:5%;background:#888;opacity:.4"></div></div><div class="bar-val">61</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">未対応リクエスト（直近）</div>
+            <button class="btn btn-outline" id="dash-view-all">すべて見る</button>
+          </div>
+          <table class="tbl"><thead><tr><th>ユーザー</th><th>種別</th><th>内容</th><th>受信日</th><th>操作</th></tr></thead>
+          <tbody id="dash-req-tbody"></tbody></table>
+        </div>
+      </div>
+
+      <!-- RECIPES -->
+      <div class="page" id="p-recipes">
+        <div class="page-title">レシピ管理 <small>RECIPES</small></div>
+        <div class="fbar">
+          <input class="fbar-input" type="text" id="recipe-search" placeholder="レシピ名で検索..."/>
+          <select class="fbar-select" id="recipe-faction"><option value="">すべての流派</option><option value="fuwa">ふわとろ派</option><option value="maki">巻き派</option></select>
+          <select class="fbar-select" id="recipe-type"><option value="">すべてのタイプ</option><option value="free">FREE</option><option value="premium">プレミアム</option></select>
+          <div class="fbar-right"><button class="btn btn-gold" id="btn-new-recipe">＋ 新規レシピ追加</button></div>
+        </div>
+        <div class="card"><table class="tbl"><thead><tr><th>画像</th><th>ID</th><th>レシピ名</th><th>流派</th><th>難易度</th><th>タイプ</th><th>解錠数</th><th>評価</th><th>操作</th></tr></thead>
+        <tbody id="recipe-tbody"></tbody></table></div>
+      </div>
+
+      <!-- COLUMN -->
+      <div class="page" id="p-column">
+        <div class="page-title">コラム管理 <small>COLUMN</small></div>
+        <div class="kpi-row">
+          <div class="kpi gold"><div class="kpi-label">総コラム数</div><div class="kpi-value">24</div><div class="kpi-note up">&#8593; 今月 +3</div></div>
+          <div class="kpi green"><div class="kpi-label">公開中</div><div class="kpi-value">18</div><div class="kpi-note">6本下書き</div></div>
+          <div class="kpi blue"><div class="kpi-label">総閲覧数</div><div class="kpi-value">42K</div><div class="kpi-note up">&#8593; +18%</div></div>
+          <div class="kpi red"><div class="kpi-label">人気No.1 PV</div><div class="kpi-value">2,841</div><div class="kpi-note">半熟の科学</div></div>
+        </div>
+        <div class="fbar">
+          <input class="fbar-input" type="text" id="col-search" placeholder="タイトルで検索..."/>
+          <select class="fbar-select" id="col-status"><option value="">すべて</option><option value="published">公開中</option><option value="draft">下書き</option></select>
+          <select class="fbar-select" id="col-faction"><option value="">すべての流派</option><option value="fuwa">ふわとろ派</option><option value="maki">巻き派</option><option value="both">両流派</option></select>
+          <div class="fbar-right"><button class="btn btn-gold" id="btn-new-col">＋ 新規コラム作成</button></div>
+        </div>
+        <div class="card"><table class="tbl"><thead><tr><th>ID</th><th>タイトル</th><th>流派</th><th>カテゴリ</th><th>PV</th><th>いいね</th><th>公開日</th><th>ステータス</th><th>操作</th></tr></thead>
+        <tbody id="col-tbody"></tbody></table></div>
+      </div>
+
+      <!-- USERS -->
+      <div class="page" id="p-users">
+        <div class="page-title">ユーザー管理 <small>USERS</small></div>
+        <div class="fbar">
+          <input class="fbar-input" type="text" id="user-search" placeholder="名前で検索..."/>
+          <select class="fbar-select" id="user-faction"><option value="">すべての流派</option><option value="fuwa">ふわとろ派</option><option value="maki">巻き派</option></select>
+          <div class="fbar-right" id="user-count-label" style="font-size:11px;color:var(--txs)">1,284 名</div>
+        </div>
+        <div class="card"><table class="tbl"><thead><tr><th>ID</th><th>名前</th><th>流派</th><th>国</th><th>チケット</th><th>ログ数</th><th>登録日</th><th>操作</th></tr></thead>
+        <tbody id="user-tbody"></tbody></table></div>
+      </div>
+
+      <!-- REQUESTS -->
+      <div class="page" id="p-requests">
+        <div class="page-title">リクエスト管理 <small>REQUESTS</small></div>
+        <div class="fbar">
+          <select class="fbar-select" id="req-status"><option value="">すべてのステータス</option><option value="pending">未対応</option><option value="wip">対応中</option><option value="done">完了</option></select>
+          <select class="fbar-select" id="req-type"><option value="">すべての種別</option><option value="recipe">レシピ</option><option value="omu">作成依頼</option></select>
+          <div class="fbar-right" id="req-stat" style="font-size:11px;color:var(--txs)"></div>
+        </div>
+        <div class="card"><table class="tbl"><thead><tr><th>ID</th><th>ユーザー</th><th>種別</th><th>流派</th><th>テーマ</th><th>チケット</th><th>受信日</th><th>ステータス</th><th>操作</th></tr></thead>
+        <tbody id="req-tbody"></tbody></table></div>
+      </div>
+
+      <!-- TICKETS -->
+      <div class="page" id="p-tickets">
+        <div class="page-title">チケット・売上管理 <small>SALES</small></div>
+        <div class="kpi-row">
+          <div class="kpi gold"><div class="kpi-label">今月売上</div><div class="kpi-value">528K円</div><div class="kpi-note up">&#8593; +8%</div></div>
+          <div class="kpi green"><div class="kpi-label">発行チケット数</div><div class="kpi-value">1,840</div><div class="kpi-note">今月</div></div>
+          <div class="kpi blue"><div class="kpi-label">消費チケット数</div><div class="kpi-value">1,392</div><div class="kpi-note">今月</div></div>
+          <div class="kpi red"><div class="kpi-label">残高チケット総計</div><div class="kpi-value">4,218</div><div class="kpi-note">全ユーザー合計</div></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.125rem;margin-bottom:1.125rem">
+          <div class="card"><div class="card-header"><div class="card-title">プラン別売上内訳</div></div><div class="card-body">
+            <div class="bar-row"><div class="bar-lbl">1枚 890円</div><div class="bar-track"><div class="bar-fill" style="width:22%;background:#C9A84C;opacity:.6"></div></div><div class="bar-val">115K円</div></div>
+            <div class="bar-row"><div class="bar-lbl">5枚 3,780円</div><div class="bar-track"><div class="bar-fill" style="width:61%;background:#C9A84C"></div></div><div class="bar-val">321K円</div></div>
+            <div class="bar-row"><div class="bar-lbl">12枚 7,980円</div><div class="bar-track"><div class="bar-fill" style="width:17%;background:#C9A84C;opacity:.7"></div></div><div class="bar-val">92K円</div></div>
+          </div></div>
+          <div class="card"><div class="card-header"><div class="card-title">チケット用途別消費</div></div><div class="card-body">
+            <div class="bar-row"><div class="bar-lbl">レシピ解錠</div><div class="bar-track"><div class="bar-fill" style="width:72%;background:#185FA5"></div></div><div class="bar-val">1,002</div></div>
+            <div class="bar-row"><div class="bar-lbl">レシピRQ</div><div class="bar-track"><div class="bar-fill" style="width:18%;background:#C9A84C"></div></div><div class="bar-val">250</div></div>
+            <div class="bar-row"><div class="bar-lbl">作成依頼</div><div class="bar-track"><div class="bar-fill" style="width:8%;background:#C8403A"></div></div><div class="bar-val">112</div></div>
+            <div class="bar-row"><div class="bar-lbl">AI分析</div><div class="bar-track"><div class="bar-fill" style="width:4%;background:#2D7A3A"></div></div><div class="bar-val">28</div></div>
+          </div></div>
+        </div>
+        <div class="card"><div class="card-header"><div class="card-title">直近の取引</div></div>
+        <table class="tbl"><thead><tr><th>取引ID</th><th>ユーザー</th><th>プラン</th><th>金額</th><th>チケット</th><th>日時</th><th>状態</th></tr></thead>
+        <tbody id="tx-tbody"></tbody></table></div>
+      </div>
+
+      <!-- GALLERY -->
+      <div class="page" id="p-gallery">
+        <div class="page-title">ギャラリー管理 <small>GALLERY MODERATION</small></div>
+        <div class="kpi-row">
+          <div class="kpi gold"><div class="kpi-label">総投稿数</div><div class="kpi-value">284</div><div class="kpi-note up">&#8593; 今月 +42</div></div>
+          <div class="kpi green"><div class="kpi-label">承認済み</div><div class="kpi-value">261</div><div class="kpi-note">91%承認率</div></div>
+          <div class="kpi blue"><div class="kpi-label">審査待ち</div><div class="kpi-value">8</div><div class="kpi-note dn">要確認</div></div>
+          <div class="kpi red"><div class="kpi-label">★傑作認定</div><div class="kpi-value">37</div><div class="kpi-note">13%</div></div>
+        </div>
+        <div class="fbar">
+          <select class="fbar-select" id="gallery-status"><option value="">すべてのステータス</option><option value="pending">審査待ち</option><option value="approved">承認済み</option><option value="rejected">却下</option></select>
+          <select class="fbar-select" id="gallery-faction"><option value="">すべての流派</option><option value="fuwa">ふわとろ派</option><option value="maki">巻き派</option></select>
+        </div>
+        <div class="card"><table class="tbl"><thead><tr><th>断面</th><th>投稿者</th><th>流派</th><th>卵の厚み</th><th>傑作</th><th>投稿日</th><th>ステータス</th><th>操作</th></tr></thead>
+        <tbody id="gallery-tbody"></tbody></table></div>
+      </div>
+
+      <!-- PAN MASTER -->
+      <div class="page" id="p-panmaster">
+        <div class="page-title">フライパン称号マスタ <small>TITLE MASTER</small></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.125rem;margin-bottom:1.125rem">
+          <div class="card"><div class="card-header"><div class="card-title">マイルストーン設定</div></div><div class="card-body">
+            <div style="display:flex;flex-direction:column;gap:.6rem">
+              <div style="display:flex;align-items:center;gap:.75rem"><span style="font-size:11px;color:var(--tx);width:110px">見習い職人</span><input type="number" value="100" style="padding:5px 8px;border:.5px solid var(--border);border-radius:3px;background:var(--bg);font-size:12px;outline:none;width:72px"/><span style="font-size:10px;color:var(--txs)">枚</span></div>
+              <div style="display:flex;align-items:center;gap:.75rem"><span style="font-size:11px;color:var(--tx);width:110px">半人前</span><input type="number" value="250" style="padding:5px 8px;border:.5px solid var(--border);border-radius:3px;background:var(--bg);font-size:12px;outline:none;width:72px"/><span style="font-size:10px;color:var(--txs)">枚</span></div>
+              <div style="display:flex;align-items:center;gap:.75rem"><span style="font-size:11px;color:var(--tx);width:110px">一人前の鉄人</span><input type="number" value="500" style="padding:5px 8px;border:.5px solid var(--border);border-radius:3px;background:var(--bg);font-size:12px;outline:none;width:72px"/><span style="font-size:10px;color:var(--txs)">枚</span></div>
+              <div style="display:flex;align-items:center;gap:.75rem"><span style="font-size:11px;color:var(--tx);width:110px">鉄の伝道師</span><input type="number" value="1000" style="padding:5px 8px;border:.5px solid var(--border);border-radius:3px;background:var(--bg);font-size:12px;outline:none;width:72px"/><span style="font-size:10px;color:var(--txs)">枚</span></div>
+            </div>
+            <div style="margin-top:.875rem;display:flex;justify-content:flex-end"><button class="btn btn-gold" id="btn-save-milestone">保存する</button></div>
+          </div></div>
+          <div class="card"><div class="card-header"><div class="card-title">称号統計</div></div><div class="card-body">
+            <div class="bar-row"><div class="bar-lbl">修行中</div><div class="bar-track"><div class="bar-fill" style="width:45%;background:#888;opacity:.4"></div></div><div class="bar-val">578名</div></div>
+            <div class="bar-row"><div class="bar-lbl">見習い職人</div><div class="bar-track"><div class="bar-fill" style="width:30%;background:#185FA5"></div></div><div class="bar-val">386名</div></div>
+            <div class="bar-row"><div class="bar-lbl">半人前以上</div><div class="bar-track"><div class="bar-fill" style="width:18%;background:#C9A84C"></div></div><div class="bar-val">231名</div></div>
+            <div class="bar-row"><div class="bar-lbl">一人前の鉄人</div><div class="bar-track"><div class="bar-fill" style="width:5%;background:#C8403A"></div></div><div class="bar-val">64名</div></div>
+          </div></div>
+        </div>
+        <div class="card"><div class="card-header"><div class="card-title">素材別称号一覧</div></div>
+        <table class="tbl"><thead><tr><th>素材</th><th>称号1</th><th>称号2</th><th>称号3</th><th>称号4（最高位）</th></tr></thead>
+        <tbody>
+          <tr><td>鉄製</td><td><span class="bdg bdg-gray">見習い職人</span></td><td><span class="bdg bdg-blue">半人前</span></td><td><span class="bdg bdg-gold">一人前の鉄人</span></td><td><span class="bdg bdg-red">鉄の伝道師</span></td></tr>
+          <tr><td>銅製</td><td><span class="bdg bdg-gray">銅の入門</span></td><td><span class="bdg bdg-blue">銅の使い手</span></td><td><span class="bdg bdg-gold">銅の達人</span></td><td><span class="bdg bdg-red">銅の神</span></td></tr>
+          <tr><td>テフロン</td><td><span class="bdg bdg-gray">初心者</span></td><td><span class="bdg bdg-blue">使い手</span></td><td><span class="bdg bdg-gold">職人</span></td><td><span class="bdg bdg-red">テフロン王</span></td></tr>
+        </tbody></table></div>
+      </div>
+
+      <!-- ASMR -->
+      <div class="page" id="p-asmr">
+        <div class="page-title">ASMRサウンド管理 <small>SOUND MASTER</small></div>
+        <div class="kpi-row">
+          <div class="kpi gold"><div class="kpi-label">総タイマー使用数</div><div class="kpi-value">8,421</div><div class="kpi-note up">&#8593; 今月</div></div>
+          <div class="kpi green"><div class="kpi-label">最人気サウンド</div><div class="kpi-value" style="font-size:16px">卵を溶く</div><div class="kpi-note">全体の41%</div></div>
+          <div class="kpi blue"><div class="kpi-label">平均タイマー時間</div><div class="kpi-value">87秒</div><div class="kpi-note">中央値</div></div>
+          <div class="kpi red"><div class="kpi-label">完走率</div><div class="kpi-value">73%</div><div class="kpi-note up">&#8593; +5%</div></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.125rem">
+          <div class="card"><div class="card-header"><div class="card-title">サウンド別使用率</div></div><div class="card-body">
+            <div class="bar-row"><div class="bar-lbl">卵を溶く音</div><div class="bar-track"><div class="bar-fill" style="width:82%;background:#C9A84C"></div></div><div class="bar-val">3,453</div></div>
+            <div class="bar-row"><div class="bar-lbl">ジュワ〜音</div><div class="bar-track"><div class="bar-fill" style="width:58%;background:#C9A84C;opacity:.75"></div></div><div class="bar-val">2,440</div></div>
+            <div class="bar-row"><div class="bar-lbl">折り返し音</div><div class="bar-track"><div class="bar-fill" style="width:38%;background:#C9A84C;opacity:.55"></div></div><div class="bar-val">1,602</div></div>
+            <div class="bar-row"><div class="bar-lbl">トントン音</div><div class="bar-track"><div class="bar-fill" style="width:22%;background:#C9A84C;opacity:.4"></div></div><div class="bar-val">926</div></div>
+          </div></div>
+          <div class="card"><div class="card-header"><div class="card-title">プリセット時間分布</div></div><div class="card-body">
+            <div class="bar-row"><div class="bar-lbl">30秒</div><div class="bar-track"><div class="bar-fill" style="width:28%;background:#185FA5"></div></div><div class="bar-val">2,358</div></div>
+            <div class="bar-row"><div class="bar-lbl">1分</div><div class="bar-track"><div class="bar-fill" style="width:65%;background:#185FA5;opacity:.8"></div></div><div class="bar-val">5,474</div></div>
+            <div class="bar-row"><div class="bar-lbl">1分30秒</div><div class="bar-track"><div class="bar-fill" style="width:18%;background:#185FA5;opacity:.6"></div></div><div class="bar-val">1,516</div></div>
+            <div class="bar-row"><div class="bar-lbl">2分以上</div><div class="bar-track"><div class="bar-fill" style="width:9%;background:#185FA5;opacity:.4"></div></div><div class="bar-val">757</div></div>
+          </div></div>
+        </div>
+      </div>
+
+      <!-- SETTINGS -->
+      <div class="page" id="p-settings">
+        <div class="page-title">アプリ設定 <small>SETTINGS</small></div>
+        <div class="card" style="margin-bottom:1.125rem"><div class="card-header"><div class="card-title">チケット価格設定</div></div><div class="card-body">
+          <div class="form-grid">
+            <div class="form-field"><label>1枚プランの価格（円）</label><input type="number" value="890"/></div>
+            <div class="form-field"><label>5枚プランの価格（円）</label><input type="number" value="3780"/></div>
+            <div class="form-field"><label>12枚プランの価格（円）</label><input type="number" value="7980"/></div>
+            <div class="form-field"><label>初回登録プレゼント枚数</label><input type="number" value="3"/></div>
+          </div>
+          <div style="margin-top:.875rem;display:flex;justify-content:flex-end"><button class="btn btn-gold" id="btn-save-price">保存する</button></div>
+        </div></div>
+        <div class="card" style="margin-bottom:1.125rem"><div class="card-header"><div class="card-title">チケット消費コスト設定</div></div><div class="card-body">
+          <div class="form-grid">
+            <div class="form-field"><label>プレミアムレシピ解錠</label><input type="number" value="1"/></div>
+            <div class="form-field"><label>レシピリクエスト</label><input type="number" value="3"/></div>
+            <div class="form-field"><label>オムライス作成依頼</label><input type="number" value="8"/></div>
+            <div class="form-field"><label>AIログ分析</label><input type="number" value="2"/></div>
+          </div>
+          <div style="margin-top:.875rem;display:flex;justify-content:flex-end"><button class="btn btn-gold" id="btn-save-cost">保存する</button></div>
+        </div></div>
+        <div class="card"><div class="card-header"><div class="card-title">管理者パスワード変更</div></div><div class="card-body">
+          <div class="form-grid">
+            <div class="form-field"><label>現在のパスワード</label><input type="password" placeholder="現在のパスワード"/></div>
+            <div class="form-field"><label>新しいパスワード</label><input type="password" placeholder="新しいパスワード"/></div>
+          </div>
+          <div style="margin-top:.875rem;display:flex;justify-content:flex-end"><button class="btn btn-gold" id="btn-save-pw">変更する</button></div>
+        </div></div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- MODALS -->
+<div class="modal-overlay" id="modal-recipe">
+  <div class="modal-box">
+    <div class="modal-head"><div class="modal-title" id="recipe-modal-title">新規レシピ追加</div><button class="modal-x" data-close="modal-recipe">&#10005;</button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-field form-full"><label>レシピ名</label><input type="text" id="r-name" placeholder="例：トリュフ香る究極のふわとろ"/></div>
+        <div class="form-field"><label>流派</label><select id="r-faction"><option value="fuwa">ふわとろ派</option><option value="maki">巻き派</option></select></div>
+        <div class="form-field"><label>難易度</label><select id="r-diff"><option>初級</option><option>中級</option><option>上級</option><option>プロ</option></select></div>
+        <div class="form-field"><label>タイプ</label><select id="r-type"><option value="free">FREE</option><option value="premium">プレミアム（1枚）</option></select></div>
+        <div class="form-field"><label>使用食材</label><input type="text" id="r-ingredients" placeholder="卵3個・バター..."/></div>
+        <div class="form-field form-full"><label>概要</label><textarea id="r-desc" placeholder="レシピの説明..."></textarea></div>
+        <div class="form-field form-full">
+          <label>レシピ画像（メイン写真）</label>
+          <div class="img-upload-area" id="r-img-area">
+            <input type="file" id="r-img-input" accept="image/*"/>
+            <div class="img-upload-icon">&#128247;</div>
+            <div class="img-upload-text">クリックして画像を選択</div>
+            <div class="img-upload-hint">JPG・PNG・WEBP対応 / 推奨サイズ 1200×800px</div>
+          </div>
+          <div id="r-img-preview-wrap" style="display:none;margin-top:.625rem;position:relative">
+            <img id="r-img-preview" class="img-preview" src="" alt="プレビュー"/>
+            <button class="img-preview-del" id="r-img-del" title="削除">&#10005;</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-outline" data-close="modal-recipe">キャンセル</button><button class="btn btn-gold" id="btn-save-recipe">保存する</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-col">
+  <div class="modal-box wide">
+    <div class="modal-head"><div class="modal-title" id="col-modal-title">新規コラム作成</div><button class="modal-x" data-close="modal-col">&#10005;</button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-field form-full"><label>タイトル</label><input type="text" id="col-title" placeholder="例：半熟の科学 — 卵のタンパク質凝固温度を解説"/></div>
+        <div class="form-field"><label>対象流派</label><select id="col-faction-inp"><option value="fuwa">ふわとろ派</option><option value="maki">巻き派</option><option value="both">両流派</option></select></div>
+        <div class="form-field"><label>カテゴリ</label><select id="col-cat"><option>科学・原理</option><option>テクニック</option><option>食材研究</option><option>フライパン学</option><option>世界のオムライス</option><option>レシピ解説</option></select></div>
+        <div class="form-field"><label>ステータス</label><select id="col-status-inp"><option value="draft">下書き</option><option value="published">公開する</option></select></div>
+        <div class="form-field"><label>公開日</label><input type="date" id="col-date" value="2025-04-01"/></div>
+        <div class="form-field form-full"><label>リード文</label><textarea id="col-lead" placeholder="冒頭の要約..." style="height:60px"></textarea></div>
+        <div class="form-field form-full"><label>本文</label><textarea id="col-body" placeholder="コラムの本文..." style="height:130px"></textarea></div>
+        <div class="form-field form-full"><label>タグ（カンマ区切り）</label><input type="text" id="col-tags" placeholder="半熟, 卵, 科学"/></div>
+      </div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-outline" data-close="modal-col">キャンセル</button><button class="btn btn-outline" id="btn-col-draft">下書き保存</button><button class="btn btn-gold" id="btn-col-pub">公開する</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-req">
+  <div class="modal-box">
+    <div class="modal-head"><div class="modal-title">リクエスト詳細</div><button class="modal-x" data-close="modal-req">&#10005;</button></div>
+    <div class="modal-body" id="modal-req-body"></div>
+    <div class="modal-foot"><button class="btn btn-outline" data-close="modal-req">閉じる</button><button class="btn btn-success" id="btn-complete-req">完了にする</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-user">
+  <div class="modal-box">
+    <div class="modal-head"><div class="modal-title">ユーザー詳細</div><button class="modal-x" data-close="modal-user">&#10005;</button></div>
+    <div class="modal-body" id="modal-user-body"></div>
+    <div class="modal-foot"><button class="btn btn-outline" data-close="modal-user">閉じる</button><button class="btn btn-gold" id="btn-grant">チケット付与</button><button class="btn btn-danger" id="btn-ban">アカウント停止</button></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+
+// ── DATA ──
+var RECIPES=[
+  {id:'R001',name:'トリュフ香る究極のふわとろ',faction:'fuwa',diff:'プロ',type:'premium',unlocks:284,rating:4.9},
+  {id:'R002',name:'フランス式ブール・ブランソース',faction:'fuwa',diff:'上級',type:'premium',unlocks:201,rating:4.7},
+  {id:'R003',name:'王道！黄金ふわとろオムライス',faction:'fuwa',diff:'初級',type:'free',unlocks:0,rating:4.5},
+  {id:'R004',name:'資生堂パーラー直伝の巻き技法',faction:'maki',diff:'プロ',type:'premium',unlocks:312,rating:4.8},
+  {id:'R005',name:'プロのチキンライス包み完全版',faction:'maki',diff:'上級',type:'premium',unlocks:188,rating:4.6},
+  {id:'R006',name:'初めての美しい巻きオムライス',faction:'maki',diff:'初級',type:'free',unlocks:0,rating:4.3},
+  {id:'R007',name:'バター香るデミグラスオムライス',faction:'fuwa',diff:'中級',type:'premium',unlocks:145,rating:4.5},
+];
+var COLUMNS=[
+  {id:'C001',title:'半熟の科学 — タンパク質凝固温度を解説',faction:'fuwa',cat:'科学・原理',pv:2841,likes:184,date:'2025-03-20',status:'published'},
+  {id:'C002',title:'巻きの美学 — 資生堂パーラーの伝統',faction:'maki',cat:'テクニック',pv:2102,likes:156,date:'2025-03-15',status:'published'},
+  {id:'C003',title:'世界のオムライス事情 — フランスvs日本',faction:'both',cat:'世界のオムライス',pv:1887,likes:143,date:'2025-03-10',status:'published'},
+  {id:'C004',title:'フライパン材質完全ガイド',faction:'both',cat:'フライパン学',pv:1654,likes:128,date:'2025-03-05',status:'published'},
+  {id:'C005',title:'バターの選び方で変わる黄金色',faction:'fuwa',cat:'食材研究',pv:1421,likes:112,date:'2025-02-28',status:'published'},
+  {id:'C006',title:'薄焼き卵を完璧に焼く火加減の法則',faction:'maki',cat:'テクニック',pv:1203,likes:98,date:'2025-02-20',status:'published'},
+  {id:'C007',title:'冬の卵と夏の卵 — 季節で変わる調理法',faction:'both',cat:'食材研究',pv:987,likes:76,date:'2025-02-10',status:'published'},
+  {id:'C008',title:'次世代ふわとろ研究：低温調理の可能性',faction:'fuwa',cat:'科学・原理',pv:0,likes:0,date:'2025-04-05',status:'draft'},
+  {id:'C009',title:'包み技術の極意：ヘラの角度と速度',faction:'maki',cat:'テクニック',pv:0,likes:0,date:'2025-04-08',status:'draft'},
+];
+var USERS=[
+  {id:'U001',name:'山田 太郎',faction:'fuwa',country:'日本',tickets:7,logs:24,joined:'2024-10-12'},
+  {id:'U002',name:'鈴木 花子',faction:'maki',country:'日本',tickets:2,logs:18,joined:'2024-11-03'},
+  {id:'U003',name:'Jean Dupont',faction:'fuwa',country:'フランス',tickets:12,logs:41,joined:'2024-09-28'},
+  {id:'U004',name:'김민준',faction:'fuwa',country:'韓国',tickets:0,logs:8,joined:'2025-01-15'},
+  {id:'U005',name:'田中 美咲',faction:'maki',country:'日本',tickets:5,logs:33,joined:'2024-12-01'},
+  {id:'U006',name:'Alex Johnson',faction:'fuwa',country:'アメリカ',tickets:3,logs:12,joined:'2025-02-10'},
+  {id:'U007',name:'佐藤 健一',faction:'maki',country:'日本',tickets:9,logs:55,joined:'2024-08-22'},
+];
+var REQUESTS=[
+  {id:'RQ001',user:'山田 太郎',type:'recipe',faction:'fuwa',theme:'トリュフ・冬の高級食材',tickets:3,date:'2025-03-28',status:'pending',detail:'低温調理の半熟卵を使ったトリュフオイル香るふわとろオムライス。ライスはバターリゾット風に。'},
+  {id:'RQ002',user:'Jean Dupont',type:'omu',faction:'fuwa',theme:'フランス風・シャンパン',tickets:8,date:'2025-03-27',status:'pending',detail:'シャンパンクリームソースで仕上げたフランス風ふわとろ。プロ向け難易度で。'},
+  {id:'RQ003',user:'佐藤 健一',type:'recipe',faction:'maki',theme:'和風・だし巻き',tickets:3,date:'2025-03-26',status:'wip',detail:'だし巻き卵の技法を応用した和風巻きオムライス。ご飯は混ぜご飯スタイルで。'},
+  {id:'RQ004',user:'田中 美咲',type:'recipe',faction:'maki',theme:'春野菜',tickets:3,date:'2025-03-25',status:'pending',detail:'春の旬野菜を使ったヘルシー系巻きオムライス。ソースは和風あんかけで。'},
+  {id:'RQ005',user:'鈴木 花子',type:'omu',faction:'maki',theme:'伝統・資生堂スタイル',tickets:8,date:'2025-03-20',status:'done',detail:'資生堂パーラースタイルを忠実に再現した動画を希望。'},
+];
+var TRANSACTIONS=[
+  {id:'TX1284',user:'山田 太郎',plan:'5枚セット',amount:'3,780円',tickets:5,date:'2025-03-28 14:32'},
+  {id:'TX1283',user:'Jean Dupont',plan:'12枚セット',amount:'7,980円',tickets:12,date:'2025-03-27 09:15'},
+  {id:'TX1282',user:'Alex Johnson',plan:'1枚',amount:'890円',tickets:1,date:'2025-03-26 22:40'},
+  {id:'TX1281',user:'佐藤 健一',plan:'5枚セット',amount:'3,780円',tickets:5,date:'2025-03-25 18:03'},
+  {id:'TX1280',user:'김민준',plan:'1枚',amount:'890円',tickets:1,date:'2025-03-24 11:22'},
+];
+var GALLERY=[
+  {id:'G001',user:'山田 太郎',faction:'fuwa',egg:8,date:'2025-03-28',status:'approved',perfect:true,c:'#F7D96A'},
+  {id:'G002',user:'鈴木 花子',faction:'maki',egg:6,date:'2025-03-27',status:'pending',perfect:false,c:'#ECC858'},
+  {id:'G003',user:'Jean Dupont',faction:'fuwa',egg:9,date:'2025-03-26',status:'pending',perfect:false,c:'#FAE890'},
+  {id:'G004',user:'佐藤 健一',faction:'maki',egg:7,date:'2025-03-25',status:'approved',perfect:true,c:'#E8C050'},
+  {id:'G005',user:'田中 美咲',faction:'fuwa',egg:10,date:'2025-03-24',status:'rejected',perfect:false,c:'#F5D060'},
+];
+
+var curReqId=null, editRecipeId=null, editColId=null;
+
+// ── HELPERS ──
+function el(id){return document.getElementById(id);}
+function val(id){return (el(id)||{}).value||'';}
+
+var toastTimer;
+function toast(m){
+  var t=el('toast'); t.textContent=m; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){t.classList.remove('show');},2600);
+}
+
+function fbadge(f){return f==='fuwa'?'<span class="bdg bdg-gold">ふわとろ</span>':f==='maki'?'<span class="bdg bdg-red">巻き</span>':'<span class="bdg bdg-blue">両流派</span>';}
+function tbadge(t){return t==='recipe'?'<span class="bdg bdg-blue">レシピ</span>':'<span class="bdg bdg-red">作成依頼</span>';}
+function dbadge(d){var m={初級:'bdg-green',中級:'bdg-blue',上級:'bdg-gold',プロ:'bdg-red'};return '<span class="bdg '+(m[d]||'bdg-gray')+'">'+d+'</span>';}
+
+function statusStyle(s){
+  var m={approved:'background:#EAF3DE;color:#2D7A3A',pending:'background:#FAEEDA;color:#854F0B',
+         rejected:'background:#FFF0EF;color:#C8403A',published:'background:#EAF3DE;color:#2D7A3A',
+         draft:'background:#FAEEDA;color:#854F0B',wip:'background:#E6F1FB;color:#185FA5',done:'background:#EAF3DE;color:#2D7A3A'};
+  return m[s]||'';
+}
+function statusLabel(s){
+  var m={approved:'承認済み',pending:'審査待ち',rejected:'却下',published:'公開中',draft:'下書き',wip:'対応中',done:'完了'};
+  return m[s]||s;
+}
+
+// ── LOGIN ──
+function setupDeleteImgBtn(delBtnId, previewWrapId, previewId, areaId, inputId){
+  var btn = el(delBtnId);
+  if(!btn) return;
+  btn.addEventListener('click', function(e){
+    e.stopPropagation();
+    el(previewId).src='';
+    el(previewWrapId).style.display='none';
+    el(areaId).style.display='block';
+    el(inputId).value='';
+  });
+}
+
+function login(){
+  var id=val('l-id'), pw=val('l-pw');
+  if(id==='admin'&&pw==='admin1234'){
+    el('login-screen').style.display='none';
+    var a=el('app'); a.style.display='flex'; a.style.flexDirection='column'; a.style.height='100vh';
+    renderAll();
+    // setup image upload listeners after DOM ready
+    setupImageUpload('r-img-input','r-img-preview','r-img-preview-wrap','r-img-area');
+    setupDeleteImgBtn('r-img-del','r-img-preview-wrap','r-img-preview','r-img-area','r-img-input');
+  } else {
+    el('l-err').style.display='block';
+  }
+}
+
+// ── NAVIGATION ──
+function goPage(page){
+  document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active');});
+  document.querySelectorAll('.sb-btn').forEach(function(b){b.classList.remove('active');});
+  var pe=el('p-'+page); if(pe) pe.classList.add('active');
+  document.querySelectorAll('.sb-btn[data-page="'+page+'"]').forEach(function(b){b.classList.add('active');});
+  // re-render on demand
+  var map={recipes:renderRecipes,column:renderColumns,users:renderUsers,requests:renderRequests,gallery:renderGallery};
+  if(map[page]) map[page]();
+}
+
+// ── MODALS ──
+function showModal(id){el(id).classList.add('show');}
+function hideModal(id){el(id).classList.remove('show');}
+
+// ── RENDERS ──
+// ── IMAGE UPLOAD HANDLERS ──
+function saveRecipesToStorage(){
+  try {
+    var data = RECIPES.map(function(r){ return {id:r.id,name:r.name,faction:r.faction,diff:r.diff,type:r.type,unlocks:r.unlocks,rating:r.rating,img:r.img||''}; });
+    localStorage.setItem('orm_admin_recipes', JSON.stringify(data));
+  } catch(e){ console.warn('Storage save failed:', e); }
+}
+
+function loadRecipesFromStorage(){
+  try {
+    var saved = localStorage.getItem('orm_admin_recipes');
+    if(saved){
+      var data = JSON.parse(saved);
+      data.forEach(function(d){
+        var r = RECIPES.find(function(x){ return x.id===d.id; });
+        if(r && d.img) r.img = d.img;
+        else if(!r && d.name) RECIPES.push(d);
+      });
+    }
+  } catch(e){ console.warn('Storage load failed:', e); }
+}
+
+function setupImageUpload(inputId, previewId, previewWrapId, areaId){
+  var input = el(inputId);
+  var preview = el(previewId);
+  var wrap = el(previewWrapId);
+  var area = el(areaId);
+  if(!input) return;
+
+  input.addEventListener('change', function(e){
+    var file = e.target.files[0];
+    if(!file) return;
+    var reader = new FileReader();
+    reader.onload = function(ev){
+      preview.src = ev.target.result;
+      wrap.style.display = 'block';
+      area.style.display = 'none';
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function renderAll(){loadRecipesFromStorage();renderDash();renderRecipes();renderColumns();renderUsers();renderRequests();renderGallery();renderTx();}
+
+function renderDash(){
+  var pending=REQUESTS.filter(function(r){return r.status==='pending';});
+  el('dash-pending-count').textContent=pending.length;
+  el('req-badge').textContent=pending.length;
+  el('dash-req-tbody').innerHTML=pending.slice(0,4).map(function(r){
+    return '<tr>'
+      +'<td><div style="font-size:10px;color:#888">'+r.id+'</div><div style="font-weight:500">'+r.user+'</div></td>'
+      +'<td>'+tbadge(r.type)+'</td>'
+      +'<td style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+r.theme+'</td>'
+      +'<td style="font-size:10px;color:#888">'+r.date+'</td>'
+      +'<td><button class="btn btn-sm btn-success" data-req-id="'+r.id+'">対応する</button></td>'
+      +'</tr>';
+  }).join('');
+}
+
+function renderRecipes(){
+  var q=val('recipe-search'), faction=val('recipe-faction'), type=val('recipe-type');
+  var list=RECIPES.filter(function(r){
+    return (!q||r.name.indexOf(q)!==-1)&&(!faction||r.faction===faction)&&(!type||r.type===type);
+  });
+  el('recipe-tbody').innerHTML=list.map(function(r){
+    var thumb = r.img
+      ? '<img src="'+r.img+'" class="img-thumb" alt=""/>'
+      : '<div class="img-thumb-placeholder">&#128237;</div>';
+    return '<tr>'
+      +'<td>'+thumb+'</td>'
+      +'<td style="font-size:10px;color:#888">'+r.id+'</td>'
+      +'<td style="font-weight:500;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+r.name+'</td>'
+      +'<td>'+fbadge(r.faction)+'</td>'
+      +'<td>'+dbadge(r.diff)+'</td>'
+      +'<td>'+(r.type==='free'?'<span class="bdg bdg-gray">FREE</span>':'<span class="bdg bdg-gold">1枚</span>')+'</td>'
+      +'<td style="font-size:11px">'+(r.unlocks>0?r.unlocks+'回':'—')+'</td>'
+      +'<td style="font-size:11px">&#9733; '+r.rating+'</td>'
+      +'<td><div class="btn-group"><button class="btn btn-sm btn-outline" data-edit-recipe="'+r.id+'">編集</button><button class="btn btn-sm btn-danger" data-del-recipe="'+r.id+'">削除</button></div></td>'
+      +'</tr>';
+  }).join('');
+}
+
+function renderColumns(){
+  var q=val('col-search'), status=val('col-status'), faction=val('col-faction');
+  var list=COLUMNS.filter(function(c){
+    return (!q||c.title.indexOf(q)!==-1)&&(!status||c.status===status)&&(!faction||c.faction===faction);
+  });
+  el('col-tbody').innerHTML=list.map(function(c){
+    return '<tr>'
+      +'<td style="font-size:10px;color:#888">'+c.id+'</td>'
+      +'<td style="font-weight:500;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+c.title+'</td>'
+      +'<td>'+fbadge(c.faction)+'</td>'
+      +'<td style="font-size:11px">'+c.cat+'</td>'
+      +'<td style="font-size:12px;color:#C9A84C;font-weight:600">'+c.pv.toLocaleString()+'</td>'
+      +'<td style="font-size:11px">'+c.likes+'</td>'
+      +'<td style="font-size:10px;color:#888">'+c.date+'</td>'
+      +'<td><span class="bdg" style="'+statusStyle(c.status)+'">'+statusLabel(c.status)+'</span></td>'
+      +'<td><div class="btn-group"><button class="btn btn-sm btn-outline" data-edit-col="'+c.id+'">編集</button>'
+        +(c.status==='draft'?'<button class="btn btn-sm btn-success" data-pub-col="'+c.id+'">公開</button>':'')
+        +'<button class="btn btn-sm btn-danger" data-del-col="'+c.id+'">削除</button></div></td>'
+      +'</tr>';
+  }).join('');
+}
+
+function renderUsers(){
+  var q=val('user-search'), faction=val('user-faction');
+  var list=USERS.filter(function(u){return (!q||u.name.indexOf(q)!==-1)&&(!faction||u.faction===faction);});
+  el('user-count-label').textContent=list.length+' 名';
+  el('user-tbody').innerHTML=list.map(function(u){
+    return '<tr>'
+      +'<td style="font-size:10px;color:#888">'+u.id+'</td>'
+      +'<td style="font-weight:500">'+u.name+'</td>'
+      +'<td>'+fbadge(u.faction)+'</td>'
+      +'<td style="font-size:11px">'+u.country+'</td>'
+      +'<td style="font-size:14px;color:#C9A84C;font-weight:600">'+u.tickets+'</td>'
+      +'<td style="font-size:11px">'+u.logs+'件</td>'
+      +'<td style="font-size:10px;color:#888">'+u.joined+'</td>'
+      +'<td><button class="btn btn-sm btn-outline" data-open-user="'+u.id+'">詳細</button></td>'
+      +'</tr>';
+  }).join('');
+}
+
+function renderRequests(){
+  var status=val('req-status'), type=val('req-type');
+  var list=REQUESTS.filter(function(r){return (!status||r.status===status)&&(!type||r.type===type);});
+  var pending=list.filter(function(r){return r.status==='pending';}).length;
+  el('req-stat').textContent='未対応 '+pending+' 件 / 全 '+list.length+' 件';
+  el('req-badge').textContent=REQUESTS.filter(function(r){return r.status==='pending';}).length;
+  el('req-tbody').innerHTML=list.map(function(r){
+    return '<tr>'
+      +'<td style="font-size:10px;color:#888">'+r.id+'</td>'
+      +'<td style="font-weight:500">'+r.user+'</td>'
+      +'<td>'+tbadge(r.type)+'</td>'
+      +'<td>'+fbadge(r.faction)+'</td>'
+      +'<td style="font-size:11px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+r.theme+'</td>'
+      +'<td style="font-size:13px;color:#C9A84C;font-weight:600">'+r.tickets+'</td>'
+      +'<td style="font-size:10px;color:#888">'+r.date+'</td>'
+      +'<td><select class="status-sel" style="'+statusStyle(r.status)+'" data-status-req="'+r.id+'">'
+        +'<option value="pending"'+(r.status==='pending'?' selected':'')+'>未対応</option>'
+        +'<option value="wip"'+(r.status==='wip'?' selected':'')+'>対応中</option>'
+        +'<option value="done"'+(r.status==='done'?' selected':'')+'>完了</option>'
+      +'</select></td>'
+      +'<td><button class="btn btn-sm btn-outline" data-req-id="'+r.id+'">詳細</button></td>'
+      +'</tr>';
+  }).join('');
+}
+
+function renderGallery(){
+  var status=val('gallery-status'), faction=val('gallery-faction');
+  var list=GALLERY.filter(function(p){return (!status||p.status===status)&&(!faction||p.faction===faction);});
+  el('gallery-tbody').innerHTML=list.map(function(p){
+    return '<tr>'
+      +'<td><div style="width:40px;height:30px;border-radius:3px;background:'+p.c+'"></div></td>'
+      +'<td style="font-weight:500">'+p.user+'</td>'
+      +'<td>'+fbadge(p.faction)+'</td>'
+      +'<td style="font-size:13px;color:#C9A84C;font-weight:600">'+p.egg+'mm</td>'
+      +'<td>'+(p.perfect?'<span class="bdg bdg-gold">&#9733; 傑作</span>':'<span class="bdg bdg-gray">—</span>')+'</td>'
+      +'<td style="font-size:10px;color:#888">'+p.date+'</td>'
+      +'<td><span class="bdg" style="'+statusStyle(p.status)+'">'+statusLabel(p.status)+'</span></td>'
+      +'<td><div class="btn-group">'
+        +(p.status!=='approved'?'<button class="btn btn-sm btn-success" data-approve="'+p.id+'">承認</button>':'')
+        +(p.status!=='rejected'?'<button class="btn btn-sm btn-danger" data-reject="'+p.id+'">却下</button>':'')
+        +(!p.perfect?'<button class="btn btn-sm btn-outline" data-star="'+p.id+'">★認定</button>':'')
+      +'</div></td>'
+      +'</tr>';
+  }).join('');
+}
+
+function renderTx(){
+  el('tx-tbody').innerHTML=TRANSACTIONS.map(function(t){
+    return '<tr>'
+      +'<td style="font-size:10px;color:#888">'+t.id+'</td>'
+      +'<td style="font-weight:500">'+t.user+'</td>'
+      +'<td style="font-size:11px">'+t.plan+'</td>'
+      +'<td style="font-size:13px;color:#2D7A3A;font-weight:600">'+t.amount+'</td>'
+      +'<td style="font-size:11px">'+t.tickets+'枚</td>'
+      +'<td style="font-size:10px;color:#888">'+t.date+'</td>'
+      +'<td><span class="bdg bdg-green">完了</span></td>'
+      +'</tr>';
+  }).join('');
+}
+
+// ── RECIPE MODAL ──
+function openRecipeModal(id){
+  editRecipeId=id||null;
+  var r=id?RECIPES.find(function(x){return x.id===id;}):null;
+  el('recipe-modal-title').textContent=r?'レシピ編集':'新規レシピ追加';
+  el('r-name').value=r?r.name:'';
+  el('r-faction').value=r?r.faction:'fuwa';
+  el('r-diff').value=r?r.diff:'初級';
+  el('r-type').value=r?r.type:'free';
+  el('r-ingredients').value=''; el('r-desc').value='';
+  // reset image preview
+  el('r-img-input').value='';
+  if(r && r.img){
+    el('r-img-preview').src=r.img;
+    el('r-img-preview-wrap').style.display='block';
+    el('r-img-area').style.display='none';
+  } else {
+    el('r-img-preview-wrap').style.display='none';
+    el('r-img-area').style.display='block';
+  }
+  showModal('modal-recipe');
+}
+
+function openColModal(id){
+  editColId=id||null;
+  var c=id?COLUMNS.find(function(x){return x.id===id;}):null;
+  el('col-modal-title').textContent=c?'コラム編集':'新規コラム作成';
+  el('col-title').value=c?c.title:'';
+  el('col-faction-inp').value=c?c.faction:'fuwa';
+  el('col-cat').value=c?c.cat:'科学・原理';
+  el('col-status-inp').value=c?c.status:'draft';
+  el('col-date').value=c?c.date:'2025-04-01';
+  el('col-lead').value=''; el('col-body').value=''; el('col-tags').value='';
+  showModal('modal-col');
+}
+
+function openReqModal(id){
+  curReqId=id;
+  var r=REQUESTS.find(function(x){return x.id===id;});
+  if(!r) return;
+  el('modal-req-body').innerHTML=
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-bottom:1rem">'
+      +'<div><div style="font-size:9px;color:#888;margin-bottom:3px">ユーザー</div><strong>'+r.user+'</strong></div>'
+      +'<div><div style="font-size:9px;color:#888;margin-bottom:3px">種別</div>'+tbadge(r.type)+'</div>'
+      +'<div><div style="font-size:9px;color:#888;margin-bottom:3px">流派</div>'+fbadge(r.faction)+'</div>'
+      +'<div><div style="font-size:9px;color:#888;margin-bottom:3px">チケット</div><span style="font-size:18px;color:#C9A84C;font-weight:700">'+r.tickets+'枚</span></div>'
+    +'</div>'
+    +'<div style="background:#F4F1EB;border-radius:3px;padding:.875rem;border:.5px solid rgba(0,0,0,.09);margin-bottom:.75rem">'
+      +'<div style="font-size:9px;color:#888;margin-bottom:.375rem">テーマ / 詳細</div>'
+      +'<div style="font-size:12px;line-height:1.8"><strong>'+r.theme+'</strong><br>'+r.detail+'</div>'
+    +'</div>'
+    +'<textarea style="width:100%;padding:8px 10px;border:.5px solid rgba(0,0,0,.09);border-radius:3px;background:#F4F1EB;font-size:12px;outline:none;resize:vertical;height:64px;font-family:inherit" placeholder="管理者メモ..."></textarea>';
+  showModal('modal-req');
+}
+
+function openUserModal(id){
+  var u=USERS.find(function(x){return x.id===id;});
+  if(!u) return;
+  el('modal-user-body').innerHTML=
+    '<div style="display:flex;align-items:center;gap:1rem;margin-bottom:1rem;padding-bottom:1rem;border-bottom:.5px solid rgba(0,0,0,.09)">'
+      +'<div style="width:44px;height:44px;border-radius:50%;background:#F9F4E8;border:.5px solid rgba(201,168,76,.3);display:flex;align-items:center;justify-content:center;font-size:16px;color:#8B6914;font-weight:600">'+u.name[0]+'</div>'
+      +'<div><div style="font-size:14px;font-weight:600">'+u.name+'</div><div style="font-size:11px;color:#888">'+u.country+'</div></div>'
+      +fbadge(u.faction)
+    +'</div>'
+    +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:.625rem;margin-bottom:1rem">'
+      +'<div style="background:#F4F1EB;border-radius:3px;padding:.75rem;text-align:center"><div style="font-size:9px;color:#888;margin-bottom:3px">チケット残高</div><div style="font-size:24px;font-weight:700;color:#C9A84C">'+u.tickets+'</div></div>'
+      +'<div style="background:#F4F1EB;border-radius:3px;padding:.75rem;text-align:center"><div style="font-size:9px;color:#888;margin-bottom:3px">ログ記録数</div><div style="font-size:24px;font-weight:700;color:#185FA5">'+u.logs+'</div></div>'
+    +'</div>'
+    +'<div style="font-size:9px;color:#888;margin-bottom:.375rem">チケット付与数</div>'
+    +'<input type="number" value="1" min="1" max="99" id="grant-num" style="padding:8px 10px;border:.5px solid rgba(0,0,0,.09);border-radius:3px;background:#F4F1EB;font-size:14px;outline:none;width:100%;font-family:inherit"/>';
+  showModal('modal-user');
+}
+
+// ── MAIN EVENT LISTENER ──
+// Use a single delegated listener on document
+// Sidebar buttons use data-page attribute - they are <button> elements
+// so e.target will always be the button itself (not a text node)
+document.addEventListener('click', function(e){
+  var t = e.target;
+
+  // Normalize: walk up from text nodes
+  while(t && t.nodeType !== 1) t = t.parentNode;
+  if(!t) return;
+
+  // Helper: find closest ancestor (or self) matching selector
+  function up(selector){
+    var node = t;
+    while(node && node !== document){
+      if(node.matches && node.matches(selector)) return node;
+      node = node.parentNode;
+    }
+    return null;
+  }
+
+  var id = t.id;
+  var dp = t.getAttribute('data-page') || (up('[data-page]') && up('[data-page]').getAttribute('data-page'));
+
+  // Login / logout
+  if(id === 'btn-login'){ login(); return; }
+  if(id === 'btn-logout'){ el('login-screen').style.display='flex'; el('app').style.display='none'; return; }
+
+  // Sidebar navigation
+  if(dp){ goPage(dp); return; }
+
+  // Dashboard view-all
+  if(id === 'dash-view-all'){ goPage('requests'); return; }
+
+  // Close modal
+  var dc = t.getAttribute('data-close') || (up('[data-close]') && up('[data-close]').getAttribute('data-close'));
+  if(dc){ hideModal(dc); return; }
+
+  // Open recipe modal
+  if(id === 'btn-new-recipe'){ openRecipeModal(null); return; }
+
+  // Edit recipe
+  var er = t.getAttribute('data-edit-recipe') || (up('[data-edit-recipe]') && up('[data-edit-recipe]').getAttribute('data-edit-recipe'));
+  if(er){ openRecipeModal(er); return; }
+
+  // Delete recipe
+  var dr = t.getAttribute('data-del-recipe') || (up('[data-del-recipe]') && up('[data-del-recipe]').getAttribute('data-del-recipe'));
+  if(dr){
+    var ri = RECIPES.findIndex(function(r){ return r.id===dr; });
+    if(ri !== -1){ RECIPES.splice(ri,1); renderRecipes(); toast('レシピを削除しました'); }
+    return;
+  }
+
+  // Save recipe
+  if(id === 'btn-save-recipe'){
+    var nm = el('r-name').value.trim();
+    if(!nm){ toast('レシピ名を入力してください'); return; }
+    var imgSrc = el('r-img-preview').src && el('r-img-preview-wrap').style.display!=='none' ? el('r-img-preview').src : '';
+    if(editRecipeId){
+      var rec = RECIPES.find(function(r){ return r.id===editRecipeId; });
+      if(rec){ rec.name=nm; rec.faction=el('r-faction').value; rec.diff=el('r-diff').value; rec.type=el('r-type').value; rec.img=imgSrc||rec.img||''; }
+      toast('レシピを更新しました');
+    } else {
+      RECIPES.push({id:'R'+String(RECIPES.length+1).padStart(3,'0'),name:nm,faction:el('r-faction').value,diff:el('r-diff').value,type:el('r-type').value,unlocks:0,rating:0,img:imgSrc});
+      toast('レシピを追加しました');
+    }
+    saveRecipesToStorage();
+    renderRecipes(); hideModal('modal-recipe'); return;
+  }
+
+  // Open column modal
+  if(id === 'btn-new-col'){ openColModal(null); return; }
+
+  // Edit column
+  var ec = t.getAttribute('data-edit-col') || (up('[data-edit-col]') && up('[data-edit-col]').getAttribute('data-edit-col'));
+  if(ec){ openColModal(ec); return; }
+
+  // Publish column
+  var pc = t.getAttribute('data-pub-col') || (up('[data-pub-col]') && up('[data-pub-col]').getAttribute('data-pub-col'));
+  if(pc){
+    var col = COLUMNS.find(function(c){ return c.id===pc; });
+    if(col){ col.status='published'; renderColumns(); toast('コラムを公開しました'); }
+    return;
+  }
+
+  // Delete column
+  var dc2 = t.getAttribute('data-del-col') || (up('[data-del-col]') && up('[data-del-col]').getAttribute('data-del-col'));
+  if(dc2){
+    var ci = COLUMNS.findIndex(function(c){ return c.id===dc2; });
+    if(ci !== -1){ COLUMNS.splice(ci,1); renderColumns(); toast('コラムを削除しました'); }
+    return;
+  }
+
+  // Save column
+  if(id==='btn-col-draft' || id==='btn-col-pub'){
+    var tit = el('col-title').value.trim();
+    if(!tit){ toast('タイトルを入力してください'); return; }
+    var pub = id==='btn-col-pub';
+    if(editColId){
+      var c2 = COLUMNS.find(function(c){ return c.id===editColId; });
+      if(c2){ c2.title=tit; c2.faction=el('col-faction-inp').value; c2.cat=el('col-cat').value; c2.status=pub?'published':'draft'; }
+    } else {
+      COLUMNS.unshift({id:'C'+String(COLUMNS.length+1).padStart(3,'0'),title:tit,faction:el('col-faction-inp').value,cat:el('col-cat').value,pv:0,likes:0,date:el('col-date').value,status:pub?'published':'draft'});
+    }
+    toast(pub?'コラムを公開しました':'下書きを保存しました');
+    renderColumns(); hideModal('modal-col'); return;
+  }
+
+  // Request detail
+  var ri2 = t.getAttribute('data-req-id') || (up('[data-req-id]') && up('[data-req-id]').getAttribute('data-req-id'));
+  if(ri2){ openReqModal(ri2); return; }
+
+  // Complete request
+  if(id === 'btn-complete-req'){
+    if(curReqId){
+      var rq = REQUESTS.find(function(r){ return r.id===curReqId; });
+      if(rq) rq.status='done';
+      renderRequests(); renderDash(); hideModal('modal-req'); toast('リクエストを完了にしました');
+    }
+    return;
+  }
+
+  // User detail
+  var ou = t.getAttribute('data-open-user') || (up('[data-open-user]') && up('[data-open-user]').getAttribute('data-open-user'));
+  if(ou){ openUserModal(ou); return; }
+
+  // Grant tickets
+  if(id === 'btn-grant'){
+    var n = parseInt((el('grant-num')||{}).value)||1;
+    hideModal('modal-user'); toast('チケットを '+n+' 枚付与しました'); return;
+  }
+  if(id === 'btn-ban'){ hideModal('modal-user'); toast('アカウントを停止しました'); return; }
+
+  // Gallery actions
+  var ap = t.getAttribute('data-approve') || (up('[data-approve]') && up('[data-approve]').getAttribute('data-approve'));
+  if(ap){ var gp=GALLERY.find(function(p){return p.id===ap;}); if(gp){gp.status='approved';renderGallery();toast('投稿を承認しました');} return; }
+  var rj = t.getAttribute('data-reject') || (up('[data-reject]') && up('[data-reject]').getAttribute('data-reject'));
+  if(rj){ var gp2=GALLERY.find(function(p){return p.id===rj;}); if(gp2){gp2.status='rejected';renderGallery();toast('投稿を却下しました');} return; }
+  var st = t.getAttribute('data-star') || (up('[data-star]') && up('[data-star]').getAttribute('data-star'));
+  if(st){ var gp3=GALLERY.find(function(p){return p.id===st;}); if(gp3){gp3.perfect=true;renderGallery();toast('傑作認定しました');} return; }
+
+  // Settings saves
+  if(id==='btn-save-price'){ toast('チケット価格を保存しました'); return; }
+  if(id==='btn-save-cost'){ toast('コスト設定を保存しました'); return; }
+  if(id==='btn-save-pw'){ toast('パスワードを変更しました'); return; }
+  if(id==='btn-save-milestone'){ toast('称号マイルストーンを保存しました'); return; }
+
+  // Close modal by clicking overlay
+  if(t.classList.contains('modal-overlay')){ t.classList.remove('show'); return; }
+});
+
+// Filter changes
+document.addEventListener('change', function(e){
+  var t = e.target, id = t.id;
+
+  var srid = t.getAttribute('data-status-req');
+  if(srid){
+    var rq = REQUESTS.find(function(r){ return r.id===srid; });
+    if(rq){ rq.status=t.value; renderRequests(); renderDash(); toast('ステータスを更新しました'); }
+    return;
+  }
+
+  if(id==='recipe-search'||id==='recipe-faction'||id==='recipe-type') renderRecipes();
+  if(id==='col-search'||id==='col-status'||id==='col-faction') renderColumns();
+  if(id==='user-search'||id==='user-faction') renderUsers();
+  if(id==='req-status'||id==='req-type') renderRequests();
+  if(id==='gallery-status'||id==='gallery-faction') renderGallery();
+});
+
+// Search input (live)
+document.addEventListener('input', function(e){
+  var id = e.target.id;
+  if(id==='recipe-search') renderRecipes();
+  if(id==='col-search') renderColumns();
+  if(id==='user-search') renderUsers();
+});
+
+// Enter key for login
+document.addEventListener('keydown', function(e){
+  if(e.key==='Enter' && (e.target.id==='l-id'||e.target.id==='l-pw')) login();
+});
+
+})();
+</script>
+</body>
+</html>
